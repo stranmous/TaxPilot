@@ -1,0 +1,53 @@
+{
+  "methodology": "Segment-seasonal trend + Ridge regression with 5-fold split-conformal prediction intervals, routed into deterministic FBR tax engine.",
+  "backtest_ty2026": {
+    "month_5_cutoff": {
+      "num_test_profiles": 90,
+      "naive_income_mape_pct": 4.34,
+      "model_income_mape_pct": 3.02,
+      "model_income_smape_pct": 3.03,
+      "naive_tax_mape_pct": 6.85,
+      "model_tax_mape_pct": 4.58,
+      "coverage_80_nominal": 0.8,
+      "coverage_80_empirical": 0.8333,
+      "coverage_95_nominal": 0.95,
+      "coverage_95_empirical": 0.9889,
+      "slab_jump_precision": 1.0,
+      "slab_jump_recall": 1.0,
+      "slab_jump_counts": {
+        "tp": 53,
+        "fp": 0,
+        "fn": 0,
+        "tn": 2
+      }
+    },
+    "month_8_cutoff": {
+      "num_test_profiles": 90,
+      "naive_income_mape_pct": 2.84,
+      "model_income_mape_pct": 1.96,
+      "model_income_smape_pct": 1.96,
+      "naive_tax_mape_pct": 4.86,
+      "model_tax_mape_pct": 3.15,
+      "coverage_80_nominal": 0.8,
+      "coverage_80_empirical": 0.7667,
+      "coverage_95_nominal": 0.95,
+      "coverage_95_empirical": 0.9778,
+      "slab_jump_precision": 0.963,
+      "slab_jump_recall": 0.963,
+      "slab_jump_counts": {
+        "tp": 26,
+        "fp": 1,
+        "fn": 1,
+        "tn": 27
+      }
+    }
+  },
+  "gates": {
+    "beats_naive_mape_m5": true,
+    "beats_naive_mape_m8": true,
+    "cov80_within_8pct_m5": true,
+    "cov95_within_8pct_m5": true,
+    "cov80_within_8pct_m8": true,
+    "cov95_within_8pct_m8": true
+  }
+}

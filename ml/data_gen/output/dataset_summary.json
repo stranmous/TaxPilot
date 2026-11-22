@@ -1,0 +1,16 @@
+{
+  "num_profiles": 600,
+  "num_transactions": 75257,
+  "num_monthly_rows": 10200,
+  "splits": {
+    "train": 52696,
+    "val": 11214,
+    "id_test": 11347
+  },
+  "segments": {
+    "FREELANCER_IT": 210,
+    "SALARIED": 180,
+    "SOLO_BUSINESS_MIXED": 120,
+    "CREATOR": 90
+  }
+}

@@ -1,0 +1,2051 @@
+{
+  "classes": [
+    "SALARY",
+    "IT_EXPORT_FX_154A",
+    "CREATOR_INCOME_154B",
+    "LOCAL_SERVICE_153",
+    "PROFIT_ON_DEBT_151",
+    "BUSINESS_EXPENSE",
+    "PERSONAL_LIVING_EXPENSE",
+    "UTILITY_BILL_235",
+    "TELECOM_BILL_236",
+    "CASH_WITHDRAWAL_231AB",
+    "CHARITABLE_DONATION_61",
+    "VPS_PENSION_63"
+  ],
+  "dataset_counts": {
+    "train": 52696,
+    "val": 11214,
+    "id_test": 11347,
+    "ood_test": 5000
+  },
+  "models": {
+    "keyword_baseline": {
+      "display_name": "Pakistani Keyword/Regex Baseline",
+      "id_test": {
+        "macro_f1": 0.9574,
+        "weighted_f1": 0.9648,
+        "accuracy": 0.9643,
+        "ece": null,
+        "latency_ms_per_tx": 0.0074,
+        "per_class": {
+          "SALARY": {
+            "precision": 1.0,
+            "recall": 0.7538,
+            "f1": 0.8596,
+            "support": 459
+          },
+          "IT_EXPORT_FX_154A": {
+            "precision": 1.0,
+            "recall": 0.97,
+            "f1": 0.9848,
+            "support": 901
+          },
+          "CREATOR_INCOME_154B": {
+            "precision": 1.0,
+            "recall": 0.9481,
+            "f1": 0.9734,
+            "support": 289
+          },
+          "LOCAL_SERVICE_153": {
+            "precision": 0.7329,
+            "recall": 1.0,
+            "f1": 0.8459,
+            "support": 439
+          },
+          "PROFIT_ON_DEBT_151": {
+            "precision": 1.0,
+            "recall": 0.9841,
+            "f1": 0.992,
+            "support": 315
+          },
+          "BUSINESS_EXPENSE": {
+            "precision": 1.0,
+            "recall": 0.9011,
+            "f1": 0.948,
+            "support": 920
+          },
+          "PERSONAL_LIVING_EXPENSE": {
+            "precision": 0.9259,
+            "recall": 1.0,
+            "f1": 0.9615,
+            "support": 3060
+          },
+          "UTILITY_BILL_235": {
+            "precision": 1.0,
+            "recall": 0.9647,
+            "f1": 0.982,
+            "support": 1530
+          },
+          "TELECOM_BILL_236": {
+            "precision": 1.0,
+            "recall": 0.9647,
+            "f1": 0.982,
+            "support": 1530
+          },
+          "CASH_WITHDRAWAL_231AB": {
+            "precision": 1.0,
+            "recall": 0.9794,
+            "f1": 0.9896,
+            "support": 1114
+          },
+          "CHARITABLE_DONATION_61": {
+            "precision": 1.0,
+            "recall": 0.9694,
+            "f1": 0.9845,
+            "support": 392
+          },
+          "VPS_PENSION_63": {
+            "precision": 1.0,
+            "recall": 0.9724,
+            "f1": 0.986,
+            "support": 398
+          }
+        },
+        "confusion_matrix": [
+          [
+            346,
+            0,
+            0,
+            113,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            874,
+            0,
+            27,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            274,
+            15,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            439,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            5,
+            310,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            829,
+            91,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            3060,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            54,
+            1476,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            54,
+            0,
+            1476,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            23,
+            0,
+            0,
+            1091,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            12,
+            0,
+            0,
+            0,
+            380,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            11,
+            0,
+            0,
+            0,
+            0,
+            387
+          ]
+        ]
+      },
+      "ood_test": {
+        "macro_f1": 0.546,
+        "weighted_f1": 0.5459,
+        "accuracy": 0.534,
+        "ece": null,
+        "latency_ms_per_tx": 0.0072,
+        "per_class": {
+          "SALARY": {
+            "precision": 1.0,
+            "recall": 0.8082,
+            "f1": 0.8939,
+            "support": 417
+          },
+          "IT_EXPORT_FX_154A": {
+            "precision": 1.0,
+            "recall": 0.2806,
+            "f1": 0.4382,
+            "support": 417
+          },
+          "CREATOR_INCOME_154B": {
+            "precision": 1.0,
+            "recall": 0.2974,
+            "f1": 0.4584,
+            "support": 417
+          },
+          "LOCAL_SERVICE_153": {
+            "precision": 0.3283,
+            "recall": 1.0,
+            "f1": 0.4944,
+            "support": 417
+          },
+          "PROFIT_ON_DEBT_151": {
+            "precision": 1.0,
+            "recall": 0.5683,
+            "f1": 0.7248,
+            "support": 417
+          },
+          "BUSINESS_EXPENSE": {
+            "precision": 1.0,
+            "recall": 0.1367,
+            "f1": 0.2405,
+            "support": 417
+          },
+          "PERSONAL_LIVING_EXPENSE": {
+            "precision": 0.2202,
+            "recall": 1.0,
+            "f1": 0.3609,
+            "support": 417
+          },
+          "UTILITY_BILL_235": {
+            "precision": 1.0,
+            "recall": 0.1894,
+            "f1": 0.3185,
+            "support": 417
+          },
+          "TELECOM_BILL_236": {
+            "precision": 1.0,
+            "recall": 0.3221,
+            "f1": 0.4873,
+            "support": 416
+          },
+          "CASH_WITHDRAWAL_231AB": {
+            "precision": 1.0,
+            "recall": 0.762,
+            "f1": 0.8649,
+            "support": 416
+          },
+          "CHARITABLE_DONATION_61": {
+            "precision": 1.0,
+            "recall": 0.2284,
+            "f1": 0.3718,
+            "support": 416
+          },
+          "VPS_PENSION_63": {
+            "precision": 1.0,
+            "recall": 0.8149,
+            "f1": 0.898,
+            "support": 416
+          }
+        },
+        "confusion_matrix": [
+          [
+            337,
+            0,
+            0,
+            80,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            117,
+            0,
+            300,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            124,
+            293,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            417,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            180,
+            237,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            57,
+            360,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            417,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            338,
+            79,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            282,
+            0,
+            134,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            99,
+            0,
+            0,
+            317,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            321,
+            0,
+            0,
+            0,
+            95,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            77,
+            0,
+            0,
+            0,
+            0,
+            339
+          ]
+        ]
+      }
+    },
+    "tfidf_tabular_logreg": {
+      "display_name": "Direction-Conditioned TF-IDF (Word+Char) + Tabular + LogisticRegression",
+      "id_test": {
+        "macro_f1": 0.9983,
+        "weighted_f1": 0.9984,
+        "accuracy": 0.9984,
+        "ece": 0.00166,
+        "latency_ms_per_tx": 0.115,
+        "per_class": {
+          "SALARY": {
+            "precision": 0.9978,
+            "recall": 0.9913,
+            "f1": 0.9945,
+            "support": 459
+          },
+          "IT_EXPORT_FX_154A": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 901
+          },
+          "CREATOR_INCOME_154B": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 289
+          },
+          "LOCAL_SERVICE_153": {
+            "precision": 0.991,
+            "recall": 0.9977,
+            "f1": 0.9943,
+            "support": 439
+          },
+          "PROFIT_ON_DEBT_151": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 315
+          },
+          "BUSINESS_EXPENSE": {
+            "precision": 0.9945,
+            "recall": 0.9913,
+            "f1": 0.9929,
+            "support": 920
+          },
+          "PERSONAL_LIVING_EXPENSE": {
+            "precision": 0.9974,
+            "recall": 0.9984,
+            "f1": 0.9979,
+            "support": 3060
+          },
+          "UTILITY_BILL_235": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 1530
+          },
+          "TELECOM_BILL_236": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 1530
+          },
+          "CASH_WITHDRAWAL_231AB": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 1114
+          },
+          "CHARITABLE_DONATION_61": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 392
+          },
+          "VPS_PENSION_63": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 398
+          }
+        },
+        "confusion_matrix": [
+          [
+            455,
+            0,
+            0,
+            4,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            901,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            289,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            0,
+            0,
+            438,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            315,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            912,
+            8,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            5,
+            3055,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1530,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1530,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1114,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            392,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            398
+          ]
+        ]
+      },
+      "ood_test": {
+        "macro_f1": 0.9406,
+        "weighted_f1": 0.9406,
+        "accuracy": 0.9416,
+        "ece": 0.066,
+        "latency_ms_per_tx": 0.092,
+        "per_class": {
+          "SALARY": {
+            "precision": 0.9178,
+            "recall": 0.9376,
+            "f1": 0.9276,
+            "support": 417
+          },
+          "IT_EXPORT_FX_154A": {
+            "precision": 1.0,
+            "recall": 0.9472,
+            "f1": 0.9729,
+            "support": 417
+          },
+          "CREATOR_INCOME_154B": {
+            "precision": 0.9585,
+            "recall": 0.9976,
+            "f1": 0.9777,
+            "support": 417
+          },
+          "LOCAL_SERVICE_153": {
+            "precision": 0.9571,
+            "recall": 0.9089,
+            "f1": 0.9323,
+            "support": 417
+          },
+          "PROFIT_ON_DEBT_151": {
+            "precision": 0.9608,
+            "recall": 1.0,
+            "f1": 0.98,
+            "support": 417
+          },
+          "BUSINESS_EXPENSE": {
+            "precision": 0.8358,
+            "recall": 0.964,
+            "f1": 0.8953,
+            "support": 417
+          },
+          "PERSONAL_LIVING_EXPENSE": {
+            "precision": 0.8581,
+            "recall": 0.8993,
+            "f1": 0.8782,
+            "support": 417
+          },
+          "UTILITY_BILL_235": {
+            "precision": 0.9077,
+            "recall": 0.9904,
+            "f1": 0.9472,
+            "support": 417
+          },
+          "TELECOM_BILL_236": {
+            "precision": 0.9492,
+            "recall": 0.9423,
+            "f1": 0.9457,
+            "support": 416
+          },
+          "CASH_WITHDRAWAL_231AB": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 416
+          },
+          "CHARITABLE_DONATION_61": {
+            "precision": 1.0,
+            "recall": 0.7139,
+            "f1": 0.8331,
+            "support": 416
+          },
+          "VPS_PENSION_63": {
+            "precision": 0.9976,
+            "recall": 0.9976,
+            "f1": 0.9976,
+            "support": 416
+          }
+        },
+        "confusion_matrix": [
+          [
+            391,
+            0,
+            0,
+            17,
+            9,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            4,
+            395,
+            18,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            416,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            31,
+            0,
+            0,
+            379,
+            7,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            417,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            402,
+            14,
+            0,
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            27,
+            375,
+            1,
+            14,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            413,
+            4,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            9,
+            15,
+            392,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            416,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            51,
+            39,
+            26,
+            2,
+            0,
+            297,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            415
+          ]
+        ]
+      }
+    },
+    "tfidf_tabular_lightgbm": {
+      "display_name": "Direction-Conditioned TF-IDF (Word+Char) + Tabular + LightGBM",
+      "id_test": {
+        "macro_f1": 0.9984,
+        "weighted_f1": 0.9986,
+        "accuracy": 0.9986,
+        "ece": 0.00128,
+        "latency_ms_per_tx": 0.172,
+        "per_class": {
+          "SALARY": {
+            "precision": 0.9978,
+            "recall": 0.9913,
+            "f1": 0.9945,
+            "support": 459
+          },
+          "IT_EXPORT_FX_154A": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 901
+          },
+          "CREATOR_INCOME_154B": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 289
+          },
+          "LOCAL_SERVICE_153": {
+            "precision": 0.991,
+            "recall": 0.9977,
+            "f1": 0.9943,
+            "support": 439
+          },
+          "PROFIT_ON_DEBT_151": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 315
+          },
+          "BUSINESS_EXPENSE": {
+            "precision": 0.9956,
+            "recall": 0.9924,
+            "f1": 0.994,
+            "support": 920
+          },
+          "PERSONAL_LIVING_EXPENSE": {
+            "precision": 0.9977,
+            "recall": 0.9987,
+            "f1": 0.9982,
+            "support": 3060
+          },
+          "UTILITY_BILL_235": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 1530
+          },
+          "TELECOM_BILL_236": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 1530
+          },
+          "CASH_WITHDRAWAL_231AB": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 1114
+          },
+          "CHARITABLE_DONATION_61": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 392
+          },
+          "VPS_PENSION_63": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 398
+          }
+        },
+        "confusion_matrix": [
+          [
+            455,
+            0,
+            0,
+            4,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            901,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            289,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            0,
+            0,
+            438,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            315,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            913,
+            7,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            4,
+            3056,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1530,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1530,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1114,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            392,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            398
+          ]
+        ]
+      },
+      "ood_test": {
+        "macro_f1": 0.7683,
+        "weighted_f1": 0.7682,
+        "accuracy": 0.7678,
+        "ece": 0.15803,
+        "latency_ms_per_tx": 0.1535,
+        "per_class": {
+          "SALARY": {
+            "precision": 0.9911,
+            "recall": 0.8034,
+            "f1": 0.8874,
+            "support": 417
+          },
+          "IT_EXPORT_FX_154A": {
+            "precision": 0.908,
+            "recall": 0.9472,
+            "f1": 0.9272,
+            "support": 417
+          },
+          "CREATOR_INCOME_154B": {
+            "precision": 0.69,
+            "recall": 0.7578,
+            "f1": 0.7223,
+            "support": 417
+          },
+          "LOCAL_SERVICE_153": {
+            "precision": 0.5675,
+            "recall": 0.7362,
+            "f1": 0.6409,
+            "support": 417
+          },
+          "PROFIT_ON_DEBT_151": {
+            "precision": 0.9425,
+            "recall": 0.7074,
+            "f1": 0.8082,
+            "support": 417
+          },
+          "BUSINESS_EXPENSE": {
+            "precision": 0.6089,
+            "recall": 0.3621,
+            "f1": 0.4541,
+            "support": 417
+          },
+          "PERSONAL_LIVING_EXPENSE": {
+            "precision": 0.5594,
+            "recall": 0.9257,
+            "f1": 0.6974,
+            "support": 417
+          },
+          "UTILITY_BILL_235": {
+            "precision": 0.6524,
+            "recall": 0.765,
+            "f1": 0.7042,
+            "support": 417
+          },
+          "TELECOM_BILL_236": {
+            "precision": 0.9667,
+            "recall": 0.6971,
+            "f1": 0.8101,
+            "support": 416
+          },
+          "CASH_WITHDRAWAL_231AB": {
+            "precision": 0.954,
+            "recall": 0.9976,
+            "f1": 0.9753,
+            "support": 416
+          },
+          "CHARITABLE_DONATION_61": {
+            "precision": 0.7228,
+            "recall": 0.6707,
+            "f1": 0.6958,
+            "support": 416
+          },
+          "VPS_PENSION_63": {
+            "precision": 0.9564,
+            "recall": 0.8438,
+            "f1": 0.8966,
+            "support": 416
+          }
+        },
+        "confusion_matrix": [
+          [
+            335,
+            0,
+            23,
+            56,
+            3,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            395,
+            22,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            0,
+            316,
+            99,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            19,
+            77,
+            307,
+            14,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            2,
+            21,
+            20,
+            79,
+            295,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            151,
+            139,
+            0,
+            0,
+            20,
+            107,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            20,
+            386,
+            2,
+            9,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            98,
+            319,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            47,
+            79,
+            290,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            415,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            14,
+            18,
+            89,
+            0,
+            0,
+            279,
+            16
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            63,
+            2,
+            0,
+            0,
+            0,
+            0,
+            351
+          ]
+        ]
+      }
+    },
+    "tfidf_tabular_hybrid_ensemble": {
+      "display_name": "Direction-Conditioned TF-IDF + Tabular Soft-Voting Ensemble (LogReg + LightGBM)",
+      "id_test": {
+        "macro_f1": 0.9986,
+        "weighted_f1": 0.9987,
+        "accuracy": 0.9987,
+        "ece": 0.00106,
+        "latency_ms_per_tx": 0.1424,
+        "per_class": {
+          "SALARY": {
+            "precision": 1.0,
+            "recall": 0.9913,
+            "f1": 0.9956,
+            "support": 459
+          },
+          "IT_EXPORT_FX_154A": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 901
+          },
+          "CREATOR_INCOME_154B": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 289
+          },
+          "LOCAL_SERVICE_153": {
+            "precision": 0.991,
+            "recall": 1.0,
+            "f1": 0.9955,
+            "support": 439
+          },
+          "PROFIT_ON_DEBT_151": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 315
+          },
+          "BUSINESS_EXPENSE": {
+            "precision": 0.9956,
+            "recall": 0.9924,
+            "f1": 0.994,
+            "support": 920
+          },
+          "PERSONAL_LIVING_EXPENSE": {
+            "precision": 0.9977,
+            "recall": 0.9987,
+            "f1": 0.9982,
+            "support": 3060
+          },
+          "UTILITY_BILL_235": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 1530
+          },
+          "TELECOM_BILL_236": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 1530
+          },
+          "CASH_WITHDRAWAL_231AB": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 1114
+          },
+          "CHARITABLE_DONATION_61": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 392
+          },
+          "VPS_PENSION_63": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 398
+          }
+        },
+        "confusion_matrix": [
+          [
+            455,
+            0,
+            0,
+            4,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            901,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            289,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            439,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            315,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            913,
+            7,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            4,
+            3056,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1530,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1530,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1114,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            392,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            398
+          ]
+        ]
+      },
+      "ood_test": {
+        "macro_f1": 0.8816,
+        "weighted_f1": 0.8816,
+        "accuracy": 0.8794,
+        "ece": 0.03224,
+        "latency_ms_per_tx": 0.1387,
+        "per_class": {
+          "SALARY": {
+            "precision": 0.953,
+            "recall": 0.8753,
+            "f1": 0.9125,
+            "support": 417
+          },
+          "IT_EXPORT_FX_154A": {
+            "precision": 1.0,
+            "recall": 0.9472,
+            "f1": 0.9729,
+            "support": 417
+          },
+          "CREATOR_INCOME_154B": {
+            "precision": 0.8455,
+            "recall": 0.8921,
+            "f1": 0.8681,
+            "support": 417
+          },
+          "LOCAL_SERVICE_153": {
+            "precision": 0.7883,
+            "recall": 0.8393,
+            "f1": 0.813,
+            "support": 417
+          },
+          "PROFIT_ON_DEBT_151": {
+            "precision": 0.9574,
+            "recall": 0.9712,
+            "f1": 0.9643,
+            "support": 417
+          },
+          "BUSINESS_EXPENSE": {
+            "precision": 0.8575,
+            "recall": 0.7938,
+            "f1": 0.8244,
+            "support": 417
+          },
+          "PERSONAL_LIVING_EXPENSE": {
+            "precision": 0.6627,
+            "recall": 0.9424,
+            "f1": 0.7782,
+            "support": 417
+          },
+          "UTILITY_BILL_235": {
+            "precision": 0.7234,
+            "recall": 0.8465,
+            "f1": 0.7801,
+            "support": 417
+          },
+          "TELECOM_BILL_236": {
+            "precision": 0.9797,
+            "recall": 0.8125,
+            "f1": 0.8883,
+            "support": 416
+          },
+          "CASH_WITHDRAWAL_231AB": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 416
+          },
+          "CHARITABLE_DONATION_61": {
+            "precision": 0.9931,
+            "recall": 0.6899,
+            "f1": 0.8142,
+            "support": 416
+          },
+          "VPS_PENSION_63": {
+            "precision": 0.9849,
+            "recall": 0.9423,
+            "f1": 0.9631,
+            "support": 416
+          }
+        },
+        "confusion_matrix": [
+          [
+            365,
+            0,
+            9,
+            39,
+            4,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            395,
+            22,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            372,
+            45,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            18,
+            0,
+            35,
+            350,
+            14,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            2,
+            10,
+            405,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            331,
+            84,
+            0,
+            0,
+            0,
+            2,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            15,
+            393,
+            2,
+            7,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            64,
+            353,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            32,
+            46,
+            338,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            416,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            16,
+            20,
+            87,
+            0,
+            0,
+            287,
+            6
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            24,
+            0,
+            0,
+            0,
+            0,
+            0,
+            392
+          ]
+        ]
+      }
+    }
+  },
+  "winner": "tfidf_tabular_logreg",
+  "ood_macro_f1_lift_over_baseline": 0.3946,
+  "gates": {
+    "ood_macro_f1_min_0_85": true,
+    "ood_lift_over_baseline_min_0_10": true,
+    "latency_under_15ms": true
+  }
+}

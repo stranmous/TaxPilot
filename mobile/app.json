@@ -1,0 +1,54 @@
+{
+  "expo": {
+    "name": "TaxPilot",
+    "slug": "taxpilot",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "platforms": [
+      "android"
+    ],
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#F8F7F4",
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#F8F7F4"
+    },
+    "android": {
+      "package": "com.taxpilot.app",
+      "adaptiveIcon": {
+        "backgroundColor": "#0B5D45",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "permissions": [
+        "android.permission.CAMERA",
+        "android.permission.POST_NOTIFICATIONS"
+      ],
+      "blockedPermissions": [
+        "android.permission.RECORD_AUDIO"
+      ],
+      "predictiveBackGestureEnabled": false
+    },
+    "plugins": [
+      "expo-secure-store",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Allow TaxPilot to photograph WHT certificates, utility bills, and receipts for OCR extraction.",
+          "recordAudioAndroid": false
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "color": "#0B5D45",
+          "defaultChannel": "taxpilot-compliance"
+        }
+      ],
+      "./plugins/withLocalDevNetworkSecurity"
+    ]
+  }
+}

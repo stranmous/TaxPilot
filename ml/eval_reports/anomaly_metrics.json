@@ -1,0 +1,27 @@
+{
+  "disclaimer": "Evaluated on injected synthetic anomalies (FBR does not publish taxpayer audit selection labels). Measures anomaly & statutory compliance risk, not real FBR audit probability.",
+  "dataset_counts": {
+    "fit_clean": 350,
+    "oos_eval_clean": 150,
+    "oos_eval_injected_anomalies": 150,
+    "full_benchmark": 650
+  },
+  "oos_eval_metrics": {
+    "hybrid_roc_auc": 0.9994,
+    "hybrid_pr_auc": 0.9994,
+    "ml_only_roc_auc": 0.9225,
+    "ml_only_pr_auc": 0.9136,
+    "statutory_rule_recall_on_injected": 1.0
+  },
+  "full_benchmark_metrics": {
+    "hybrid_roc_auc": 0.9995,
+    "hybrid_pr_auc": 0.9984,
+    "recall_at_top_150": 0.98
+  },
+  "gates": {
+    "roc_auc_min_0_90": true,
+    "pr_auc_min_0_85": true,
+    "ml_only_roc_auc_min_0_85": true,
+    "statutory_rule_recall_100pct": true
+  }
+}

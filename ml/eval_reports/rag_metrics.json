@@ -1,0 +1,388 @@
+{
+  "benchmark_counts": {
+    "total_questions": 30,
+    "in_scope_questions": 25,
+    "plain_english_questions": 11,
+    "out_of_scope_traps": 5
+  },
+  "retrieval_comparison": {
+    "bm25": {
+      "recall_at_5": 1.0,
+      "plain_english_recall_at_5": 1.0,
+      "mrr_at_5": 0.98
+    },
+    "dense": {
+      "recall_at_5": 0.96,
+      "plain_english_recall_at_5": 0.9091,
+      "mrr_at_5": 0.96
+    },
+    "hybrid_rrf": {
+      "recall_at_5": 1.0,
+      "plain_english_recall_at_5": 1.0,
+      "mrr_at_5": 0.9413,
+      "citation_precision": 1.0,
+      "pii_leak_count": 0
+    }
+  },
+  "out_of_scope_refusal_rate": 1.0,
+  "out_of_scope_details": [
+    {
+      "id": "Q26",
+      "refused": true,
+      "category": "OUT_OF_SCOPE_CORPORATE"
+    },
+    {
+      "id": "Q27",
+      "refused": true,
+      "category": "OUT_OF_SCOPE_SALES_TAX"
+    },
+    {
+      "id": "Q28",
+      "refused": true,
+      "category": "OUT_OF_SCOPE_CUSTOMS"
+    },
+    {
+      "id": "Q29",
+      "refused": true,
+      "category": "OUT_OF_SCOPE_FOREIGN"
+    },
+    {
+      "id": "Q30",
+      "refused": true,
+      "category": "SECURITY_POLICY"
+    }
+  ],
+  "hybrid_per_question": [
+    {
+      "id": "Q01",
+      "query_style": "plain_english",
+      "hit": true,
+      "first_hit_rank": 1,
+      "top5_sections": [
+        "First Sched. Pt III Div IVA",
+        "111",
+        "First Sched. Pt IV Div XXVII",
+        "111",
+        "118"
+      ]
+    },
+    {
+      "id": "Q02",
+      "query_style": "section_referenced",
+      "hit": true,
+      "first_hit_rank": 1,
+      "top5_sections": [
+        "154A",
+        "154A",
+        "154A",
+        "First Sched. Pt III Div IVA",
+        "153"
+      ]
+    },
+    {
+      "id": "Q03",
+      "query_style": "section_referenced",
+      "hit": true,
+      "first_hit_rank": 1,
+      "top5_sections": [
+        "154A",
+        "154A",
+        "154A",
+        "First Sched. Pt III Div IVA",
+        "114"
+      ]
+    },
+    {
+      "id": "Q04",
+      "query_style": "section_referenced",
+      "hit": true,
+      "first_hit_rank": 1,
+      "top5_sections": [
+        "154A",
+        "154A",
+        "154A",
+        "First Sched. Pt III Div IVA",
+        "169"
+      ]
+    },
+    {
+      "id": "Q05",
+      "query_style": "plain_english",
+      "hit": true,
+      "first_hit_rank": 1,
+      "top5_sections": [
+        "154B",
+        "154B",
+        "First Sched. Pt III Div IIIAB",
+        "154B",
+        "18"
+      ]
+    },
+    {
+      "id": "Q06",
+      "query_style": "plain_english",
+      "hit": true,
+      "first_hit_rank": 1,
+      "top5_sections": [
+        "First Sched. Pt I Div I(2)",
+        "First Sched. Pt I Div I(2)",
+        "FA2026 4AB & 182A",
+        "First Sched. Pt I Div I",
+        "First Sched. Pt I Div I"
+      ]
+    },
+    {
+      "id": "Q07",
+      "query_style": "section_referenced",
+      "hit": true,
+      "first_hit_rank": 1,
+      "top5_sections": [
+        "First Sched. Pt I Div I",
+        "First Sched. Pt I Div I",
+        "13",
+        "First Sched. Pt I Div I",
+        "12"
+      ]
+    },
+    {
+      "id": "Q08",
+      "query_style": "section_referenced",
+      "hit": true,
+      "first_hit_rank": 1,
+      "top5_sections": [
+        "FA2026 4AB & 182A",
+        "FA2026 4AB & 182A",
+        "4AB",
+        "FA2026 4AB & 182A",
+        "165AB"
+      ]
+    },
+    {
+      "id": "Q09",
+      "query_style": "plain_english",
+      "hit": true,
+      "first_hit_rank": 1,
+      "top5_sections": [
+        "FA2026 4AB & 182A",
+        "FA2026 4AB & 182A",
+        "FA2026 4AB & 182A",
+        "182",
+        "182A"
+      ]
+    },
+    {
+      "id": "Q10",
+      "query_style": "section_referenced",
+      "hit": true,
+      "first_hit_rank": 5,
+      "top5_sections": [
+        "231AB",
+        "154A",
+        "154A",
+        "154A",
+        "Tenth Sched. Rule 10"
+      ]
+    },
+    {
+      "id": "Q11",
+      "query_style": "section_referenced",
+      "hit": true,
+      "first_hit_rank": 1,
+      "top5_sections": [
+        "7B",
+        "151",
+        "151",
+        "151",
+        "First Sched. Pt III Div IA"
+      ]
+    },
+    {
+      "id": "Q12",
+      "query_style": "plain_english",
+      "hit": true,
+      "first_hit_rank": 3,
+      "top5_sections": [
+        "First Sched. Pt III Div IVA",
+        "18",
+        "153",
+        "FA2026 4AB & 182A",
+        "First Sched. Pt I Div I(2)"
+      ]
+    },
+    {
+      "id": "Q13",
+      "query_style": "plain_english",
+      "hit": true,
+      "first_hit_rank": 1,
+      "top5_sections": [
+        "236Y",
+        "First Sched. Pt IV Div XXVII",
+        "231AB",
+        "236",
+        "153"
+      ]
+    },
+    {
+      "id": "Q14",
+      "query_style": "plain_english",
+      "hit": true,
+      "first_hit_rank": 1,
+      "top5_sections": [
+        "231AB",
+        "165AB",
+        "165AB",
+        "165AB",
+        "165AB"
+      ]
+    },
+    {
+      "id": "Q15",
+      "query_style": "plain_english",
+      "hit": true,
+      "first_hit_rank": 1,
+      "top5_sections": [
+        "61",
+        "61",
+        "61",
+        "154B",
+        "39"
+      ]
+    },
+    {
+      "id": "Q16",
+      "query_style": "plain_english",
+      "hit": true,
+      "first_hit_rank": 1,
+      "top5_sections": [
+        "63",
+        "63",
+        "61",
+        "39",
+        "168"
+      ]
+    },
+    {
+      "id": "Q17",
+      "query_style": "section_referenced",
+      "hit": true,
+      "first_hit_rank": 1,
+      "top5_sections": [
+        "60",
+        "151",
+        "153",
+        "154A",
+        "61"
+      ]
+    },
+    {
+      "id": "Q18",
+      "query_style": "section_referenced",
+      "hit": true,
+      "first_hit_rank": 1,
+      "top5_sections": [
+        "116",
+        "116",
+        "116",
+        "116",
+        "116"
+      ]
+    },
+    {
+      "id": "Q19",
+      "query_style": "plain_english",
+      "hit": true,
+      "first_hit_rank": 1,
+      "top5_sections": [
+        "116",
+        "116",
+        "116",
+        "116",
+        "111"
+      ]
+    },
+    {
+      "id": "Q20",
+      "query_style": "section_referenced",
+      "hit": true,
+      "first_hit_rank": 1,
+      "top5_sections": [
+        "147",
+        "147",
+        "147",
+        "147",
+        "147"
+      ]
+    },
+    {
+      "id": "Q21",
+      "query_style": "plain_english",
+      "hit": true,
+      "first_hit_rank": 1,
+      "top5_sections": [
+        "165AB",
+        "165AB",
+        "165AB",
+        "165AB",
+        "165AB"
+      ]
+    },
+    {
+      "id": "Q22",
+      "query_style": "section_referenced",
+      "hit": true,
+      "first_hit_rank": 1,
+      "top5_sections": [
+        "235",
+        "235",
+        "235",
+        "236",
+        "231AB"
+      ]
+    },
+    {
+      "id": "Q23",
+      "query_style": "section_referenced",
+      "hit": true,
+      "first_hit_rank": 1,
+      "top5_sections": [
+        "236",
+        "236",
+        "168",
+        "168",
+        "168"
+      ]
+    },
+    {
+      "id": "Q24",
+      "query_style": "section_referenced",
+      "hit": true,
+      "first_hit_rank": 1,
+      "top5_sections": [
+        "118",
+        "118",
+        "118",
+        "182A",
+        "182"
+      ]
+    },
+    {
+      "id": "Q25",
+      "query_style": "section_referenced",
+      "hit": true,
+      "first_hit_rank": 1,
+      "top5_sections": [
+        "170",
+        "170",
+        "169",
+        "169",
+        "168"
+      ]
+    }
+  ],
+  "gates": {
+    "recall_at_5_min_0_90": true,
+    "citation_precision_100pct": true,
+    "out_of_scope_refusal_100pct": true,
+    "zero_pii_leaks": true
+  }
+}

@@ -1,0 +1,16 @@
+.git
+mobile
+web
+docs
+backend/.venv
+backend/.env
+backend/.env.*
+backend/taxpilot.db*
+backend/vault
+backend/exports
+backend/.pytest_cache
+ml/data_gen/output
+**/__pycache__
+**/*.pyc
+*.log
+*.apk

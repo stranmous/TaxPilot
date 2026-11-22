@@ -1,0 +1,58 @@
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+
+# Databases & Vault
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+backend/vault/
+vault/
+backend/exports/
+exports/
+
+# Python / uv
+backend/.venv/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.coverage
+htmlcov/
+*.egg-info/
+dist/
+build/
+
+# Node / Next.js / pnpm
+node_modules/
+web/.next/
+web/out/
+.pnpm-store/
+
+# Expo / Android
+mobile/.expo/
+mobile/android/app/build/
+mobile/android/app/.cxx/
+mobile/android/.gradle/
+mobile/android/.kotlin/
+mobile/android/build/
+*.apk
+*.aab
+*.jks
+*.keystore
+
+# ML generated raw datasets (keep scripts, notebooks, eval_reports, small runtime artifacts)
+ml/data_gen/output/*.csv
+ml/data_gen/output/*.parquet
+
+# OS / Editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log
