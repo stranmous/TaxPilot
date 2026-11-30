@@ -12,7 +12,7 @@ import {
   YAxis,
 } from "recharts";
 import { apiFetch, type StoredSession } from "@/lib/api";
-import { formatCompactPkr, formatPkr, toNum } from "@/lib/format";
+import { formatClassification, formatCompactPkr, formatPkr, toNum } from "@/lib/format";
 import type {
   TaxComputationInput,
   TaxComputationResult,
@@ -30,6 +30,7 @@ interface OverviewProps {
   taxYear: TaxYear;
   onSessionUpdate: (s: StoredSession | null) => void;
   onTaxComputed?: (res: TaxComputationResult) => void;
+  onProfileUpdated?: (prof: TaxProfileOut) => void;
 }
 
 export function OverviewAndForecastView({
@@ -37,6 +38,7 @@ export function OverviewAndForecastView({
   taxYear,
   onSessionUpdate,
   onTaxComputed,
+  onProfileUpdated,
 }: OverviewProps) {
   const [summary, setSummary] = useState<TaxSummaryResponse | null>(null);
   const [profile, setProfile] = useState<TaxProfileOut | null>(null);
@@ -165,20 +167,42 @@ export function OverviewAndForecastView({
     setError(null);
     setSaveBanner(null);
     try {
+      const nextInput: TaxComputationInput = { ...editInput, tax_year: taxYear };
       const calcRes = await apiFetch<TaxComputationResult>("/tax/calculate?persist=true", {
         method: "POST",
         session,
         onSessionUpdate,
-        body: { ...editInput, tax_year: taxYear },
+        body: nextInput,
       });
       setSummary({
         ...summary,
         has_saved_computation: true,
-        tax_input: { ...editInput, tax_year: taxYear },
+        tax_input: nextInput,
         tax_result: calcRes,
       });
       onTaxComputed?.(calcRes);
-      setSaveBanner(`Saved TY${taxYear} computation under rule pack ${calcRes.rule_version}.`);
+
+      if (profile) {
+        const nextProfile: TaxProfileOut = {
+          ...profile,
+          is_atl_filer: nextInput.is_atl_filer,
+          is_pseb_registered: nextInput.is_pseb_registered,
+          opt_out_154a_ftr: nextInput.opt_out_154a_ftr,
+          is_resident: nextInput.is_resident,
+          sales_tax_compliant_flag: nextInput.sales_tax_compliant_flag,
+        };
+        setProfile(nextProfile);
+        onProfileUpdated?.(nextProfile);
+
+        const nums = monthlyInflowsInput
+          .split(",")
+          .map((s) => Number(s.trim()))
+          .filter((n) => Number.isFinite(n) && n >= 0);
+        if (nums.length >= 1 && nums.length <= 12) {
+          await runForecastFromSeries(nums, nextProfile, nextInput);
+        }
+      }
+      setSaveBanner(`Saved TY${taxYear} tax calculation.`);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Tax computation failed.");
     } finally {
@@ -291,7 +315,7 @@ export function OverviewAndForecastView({
             {formatPkr(res.total_tax_chargeable_pkr)}
           </p>
           <p className="mt-1 text-[0.8125rem] text-[#4B5563]">
-            {res.taxpayer_classification} · {res.finance_act}
+            {formatClassification(res.taxpayer_classification)} · {res.finance_act}
           </p>
         </div>
 
@@ -334,16 +358,15 @@ export function OverviewAndForecastView({
         </div>
       </section>
 
-      {/* Year-End Forecast & Slab-Jump Panel */}
       <section className="min-w-0 rounded-xl border border-[#E6E4DD] bg-white p-4 sm:p-5">
         <div className="flex flex-col gap-3 border-b border-[#E6E4DD] pb-4 sm:flex-row sm:items-start sm:justify-between">
           <div>
             <h2 className="text-base font-semibold text-[#111827]">
-              Year-End Tax &amp; Slab-Jump Forecaster (TY{taxYear})
+              Year-End Tax Forecast (TY{taxYear})
             </h2>
             <p className="mt-0.5 text-xs text-[#6B7280]">
-              Ridge + Split-Conformal prediction intervals (P10 / P50 / P90) routed into deterministic FBR slabs ·{" "}
-              <span className="font-mono">{txs.length}</span> ledger transactions inspected
+              Projected year-end income and tax ranges based on{" "}
+              <span className="font-mono">{txs.length}</span> transactions
             </p>
           </div>
           {forecast ? (
@@ -359,7 +382,9 @@ export function OverviewAndForecastView({
           <div className="mt-4 space-y-4">
             {forecast.slab_jump_warning ? (
               <div className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-2.5 text-xs font-medium text-amber-900">
-                Slab-Jump Warning: {forecast.slab_jump_message}
+                {forecast.slab_jump_message.toLowerCase().startsWith("slab-jump")
+                  ? forecast.slab_jump_message
+                  : `Slab-Jump Warning: ${forecast.slab_jump_message}`}
               </div>
             ) : (
               <div className="rounded-lg border border-emerald-200 bg-emerald-50/70 px-4 py-2.5 text-xs text-emerald-900">
@@ -440,22 +465,22 @@ export function OverviewAndForecastView({
 
               <div className="min-w-0 space-y-3 lg:col-span-4">
                 <div className="rounded-lg border border-[#E6E4DD] bg-[#F8F7F4] p-3.5 text-xs">
-                  <p className="font-semibold text-[#111827]">June 30 Projection Bands</p>
+                  <p className="font-semibold text-[#111827]">June 30 Projections</p>
                   <dl className="mt-2.5 space-y-2 tabular-nums">
                     <div className="flex justify-between">
-                      <dt className="text-[#4B5563]">P10 Income / Tax</dt>
+                      <dt className="text-[#4B5563]">Conservative Income / Tax</dt>
                       <dd className="font-mono font-medium text-[#111827]">
                         {formatCompactPkr(forecast.projected_income_p10_pkr)} / {formatCompactPkr(forecast.projected_tax_p10_pkr)}
                       </dd>
                     </div>
                     <div className="flex justify-between">
-                      <dt className="text-[#0B5D45] font-medium">P50 Median / Tax</dt>
+                      <dt className="text-[#0B5D45] font-medium">Expected Income / Tax</dt>
                       <dd className="font-mono font-semibold text-[#0B5D45]">
                         {formatCompactPkr(forecast.projected_income_p50_pkr)} / {formatCompactPkr(forecast.projected_tax_p50_pkr)}
                       </dd>
                     </div>
                     <div className="flex justify-between">
-                      <dt className="text-[#4B5563]">P90 Upper / Tax</dt>
+                      <dt className="text-[#4B5563]">High Est. Income / Tax</dt>
                       <dd className="font-mono font-medium text-[#111827]">
                         {formatCompactPkr(forecast.projected_income_p90_pkr)} / {formatCompactPkr(forecast.projected_tax_p90_pkr)}
                       </dd>
@@ -465,7 +490,7 @@ export function OverviewAndForecastView({
 
                 <div>
                   <label htmlFor="ytd-series" className="block text-xs font-semibold text-[#111827]">
-                    YTD Monthly Inflows (Jul onward, PKR CSV)
+                    Monthly Income Amounts (Jul onward, comma-separated PKR)
                   </label>
                   <textarea
                     id="ytd-series"
@@ -480,7 +505,7 @@ export function OverviewAndForecastView({
                     onClick={handleRerunForecast}
                     className="mt-2 w-full rounded-lg border border-[#D1CFC7] bg-white px-3 py-1.5 text-xs font-semibold text-[#111827] hover:bg-[#F2F0EA] disabled:opacity-60"
                   >
-                    {forecasting ? "Forecasting..." : "Update Conformal Projection"}
+                    {forecasting ? "Forecasting..." : "Update Forecast"}
                   </button>
                 </div>
               </div>
@@ -489,18 +514,17 @@ export function OverviewAndForecastView({
         ) : null}
       </section>
 
-      {/* Deterministic Tax Workbench + Calculation Audit Trace */}
-      <div className="grid min-w-0 gap-6 lg:grid-cols-12">
-        <section className="min-w-0 rounded-xl border border-[#E6E4DD] bg-white p-4 sm:p-5 lg:col-span-5">
+      <div className="space-y-6">
+        <section className="min-w-0 rounded-xl border border-[#E6E4DD] bg-white p-4 sm:p-5">
           <h2 className="text-base font-semibold text-[#111827]">
-            Deterministic Tax Workbench (TY{taxYear})
+            Tax Calculator (TY{taxYear})
           </h2>
           <p className="mt-0.5 text-xs text-[#6B7280]">
-            Pure Decimal rule engine — edits recompute slabs, minimum tax floors &amp; credits directly.
+            Adjust your figures to recalculate tax slabs, minimum tax, and tax credits.
           </p>
 
-          <form onSubmit={handleComputeSave} className="mt-4 space-y-3">
-            <div className="grid gap-3 sm:grid-cols-2">
+          <form onSubmit={handleComputeSave} className="mt-4 space-y-4">
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               <div>
                 <label htmlFor="wb-salary" className="block text-xs font-medium text-[#374151]">
                   Salary Income (PKR)
@@ -595,64 +619,63 @@ export function OverviewAndForecastView({
               </div>
             </div>
 
-            <div className="flex flex-wrap gap-4 pt-1 text-xs text-[#374151]">
-              <label className="inline-flex items-center gap-2 font-medium">
-                <input
-                  type="checkbox"
-                  checked={editInput.is_atl_filer}
-                  onChange={(e) => setEditInput({ ...editInput, is_atl_filer: e.target.checked })}
-                  className="h-4 w-4 rounded border-[#D1CFC7] text-[#0B5D45]"
-                />
-                ATL Filer
-              </label>
-              <label className="inline-flex items-center gap-2 font-medium">
-                <input
-                  type="checkbox"
-                  checked={editInput.is_pseb_registered}
-                  onChange={(e) => setEditInput({ ...editInput, is_pseb_registered: e.target.checked })}
-                  className="h-4 w-4 rounded border-[#D1CFC7] text-[#0B5D45]"
-                />
-                PSEB Registered (0.25%)
-              </label>
-              <label className="inline-flex items-center gap-2 font-medium">
-                <input
-                  type="checkbox"
-                  checked={editInput.opt_out_154a_ftr}
-                  onChange={(e) => setEditInput({ ...editInput, opt_out_154a_ftr: e.target.checked })}
-                  className="h-4 w-4 rounded border-[#D1CFC7] text-[#0B5D45]"
-                />
-                Opt-Out §154A FTR
-              </label>
-            </div>
+            <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[#E6E4DD] pt-3">
+              <div className="flex flex-wrap gap-4 text-xs text-[#374151]">
+                <label className="inline-flex items-center gap-2 font-medium">
+                  <input
+                    type="checkbox"
+                    checked={editInput.is_atl_filer}
+                    onChange={(e) => setEditInput({ ...editInput, is_atl_filer: e.target.checked })}
+                    className="h-4 w-4 rounded border-[#D1CFC7] text-[#0B5D45]"
+                  />
+                  ATL Filer
+                </label>
+                <label className="inline-flex items-center gap-2 font-medium">
+                  <input
+                    type="checkbox"
+                    checked={editInput.is_pseb_registered}
+                    onChange={(e) => setEditInput({ ...editInput, is_pseb_registered: e.target.checked })}
+                    className="h-4 w-4 rounded border-[#D1CFC7] text-[#0B5D45]"
+                  />
+                  PSEB Registered (0.25%)
+                </label>
+                <label className="inline-flex items-center gap-2 font-medium">
+                  <input
+                    type="checkbox"
+                    checked={editInput.opt_out_154a_ftr}
+                    onChange={(e) => setEditInput({ ...editInput, opt_out_154a_ftr: e.target.checked })}
+                    className="h-4 w-4 rounded border-[#D1CFC7] text-[#0B5D45]"
+                  />
+                  Opt-Out §154A FTR
+                </label>
+              </div>
 
-            <button
-              type="submit"
-              disabled={computing}
-              className="w-full rounded-lg bg-[#0B5D45] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#094A37] disabled:opacity-60"
-            >
-              {computing ? "Calculating & Persisting..." : "Recompute & Persist Tax Liability"}
-            </button>
+              <button
+                type="submit"
+                disabled={computing}
+                className="rounded-lg bg-[#0B5D45] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#094A37] disabled:opacity-60"
+              >
+                {computing ? "Calculating..." : "Recalculate & Save Tax"}
+              </button>
+            </div>
           </form>
         </section>
 
-        <section className="min-w-0 rounded-xl border border-[#E6E4DD] bg-white p-4 sm:p-5 lg:col-span-7">
+        <section className="min-w-0 rounded-xl border border-[#E6E4DD] bg-white p-4 sm:p-5">
           <div className="flex flex-wrap items-center justify-between gap-2 pb-3">
             <div>
               <h2 id="trace-table-caption" className="text-base font-semibold text-[#111827]">
-                Statutory Calculation Trace
+                Calculation Breakdown
               </h2>
               <p className="text-xs text-[#6B7280]">
-                Line-by-line legal formula trace for audit defense and Q&amp;A inspection.
+                Step-by-step tax computation and statutory references.
               </p>
             </div>
-            <span className="rounded border border-[#D1CFC7] bg-[#F8F7F4] px-2 py-0.5 font-mono text-[0.8125rem] text-[#4B5563]">
-              {res.rule_version}
-            </span>
           </div>
 
           <div tabIndex={0} role="region" aria-labelledby="trace-table-caption" className="tp-table-wrapper">
             <table className="tp-table tp-stack-mobile">
-              <caption className="visually-hidden">Deterministic statutory tax calculation trace steps</caption>
+              <caption className="visually-hidden">Tax calculation breakdown steps</caption>
               <thead>
                 <tr>
                   <th>Step</th>
@@ -668,10 +691,10 @@ export function OverviewAndForecastView({
                       <span className="block">{st.label}</span>
                       {st.notes ? <span className="block text-[0.8125rem] font-normal text-[#6B7280]">{st.notes}</span> : null}
                     </th>
-                    <td data-label="Statute" className="whitespace-nowrap font-mono text-xs text-[#1D4ED8]">
+                    <td data-label="Statute" className="break-words font-mono text-xs text-[#1D4ED8]">
                       {st.statutory_ref}
                     </td>
-                    <td data-label="Formula" className="font-mono text-xs text-[#4B5563]">
+                    <td data-label="Formula" className="break-words font-mono text-xs text-[#4B5563]">
                       {st.formula}
                     </td>
                     <td data-label="Amount" className="whitespace-nowrap text-right font-mono font-semibold tabular-nums">

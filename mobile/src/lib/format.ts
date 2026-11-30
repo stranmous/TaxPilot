@@ -43,7 +43,7 @@ export const DEMO_PERSONAS = [
     city: 'Lahore',
     segment: 'FREELANCER_IT' as TaxpayerSegment,
     badge: 'PSEB 0.25% FTR',
-    summary: 'Rs 8.4M IT/ITeS remittances · Linked e-PRCs · Reconciled Sec 116',
+    summary: 'Rs 8.4M IT export income · Linked e-PRCs · Clean wealth record',
   },
   {
     key: 'salaried_exec',
@@ -53,7 +53,7 @@ export const DEMO_PERSONAS = [
     city: 'Karachi',
     segment: 'SALARIED' as TaxpayerSegment,
     badge: 'TY27 0% Surcharge',
-    summary: 'Rs 11.4M salary · Sec 61/63 tax credits · TY26 vs TY27 slabs',
+    summary: 'Rs 11.4M salary · Pension & tax credits · TY2026 & TY2027',
   },
   {
     key: 'mixed_creator',
@@ -62,8 +62,8 @@ export const DEMO_PERSONAS = [
     name: 'Bilal Qureshi',
     city: 'Islamabad',
     segment: 'SOLO_BUSINESS_MIXED' as TaxpayerSegment,
-    badge: 'Multi-Regime + Alerts',
-    summary: 'Sec 153 + Sec 154B creator + Unmatched FX PRC & Sec 147 alerts',
+    badge: 'Mixed Income + Alerts',
+    summary: 'Creator & contract income · Pending e-PRC · Quarterly tax alerts',
   },
 ];
 
@@ -107,6 +107,65 @@ export function getCategoryLabel(cat: string | null | undefined): string {
   if (!cat) return 'Unclassified';
   const match = TAX_CATEGORIES.find((c) => c.value === cat);
   return match ? match.label : cat.replace(/_/g, ' ');
+}
+
+const DOC_TYPE_LABELS: Record<string, string> = {
+  BANK_CSV: 'Bank Statement (CSV)',
+  PRC: 'Bank e-PRC',
+  SALARY_SLIP: 'Salary Slip',
+  UTILITY_BILL: 'Utility Bill',
+  TELECOM_BILL: 'Telecom Bill',
+  DONATION_RECEIPT: 'Donation Receipt',
+  VPS_STATEMENT: 'VPS Statement',
+  RECEIPT: 'Receipt',
+  UNKNOWN: 'Document',
+};
+
+const OCR_STATUS_LABELS: Record<string, string> = {
+  VERIFIED: 'Verified',
+  DUPLICATE: 'Duplicate',
+  NEEDS_REVIEW: 'Needs Review',
+  FAILED: 'Failed',
+  PENDING: 'Pending',
+};
+
+export function formatClassification(cls: string | null | undefined): string {
+  if (cls === 'SALARIED') return 'Salaried';
+  if (cls === 'NON_SALARIED') return 'Non-Salaried';
+  if (!cls) return 'Unknown';
+  return cls
+    .toLowerCase()
+    .replace(/_/g, ' ')
+    .replace(/\b\w/g, (ch) => ch.toUpperCase());
+}
+
+export function formatDocType(docType: string | null | undefined): string {
+  if (!docType) return 'Document';
+  return (
+    DOC_TYPE_LABELS[docType] ??
+    docType
+      .toLowerCase()
+      .replace(/_/g, ' ')
+      .replace(/\b\w/g, (ch) => ch.toUpperCase())
+  );
+}
+
+export function formatOcrStatus(status: string | null | undefined): string {
+  if (!status) return 'Pending';
+  return (
+    OCR_STATUS_LABELS[status] ??
+    status
+      .toLowerCase()
+      .replace(/_/g, ' ')
+      .replace(/\b\w/g, (ch) => ch.toUpperCase())
+  );
+}
+
+export function formatTaxSection(sec: string | null | undefined): string {
+  if (!sec || sec === 'NONE') return '—';
+  if (sec === 'WEALTH_7089') return 'Personal (7089)';
+  if (sec === 'DEDUCTIBLE_18') return 'Sec 18 Expense';
+  return sec.startsWith('Sec ') ? sec : `Sec ${sec}`;
 }
 
 export function severityTone(severity: string): 'crimson' | 'amber' | 'emerald' {

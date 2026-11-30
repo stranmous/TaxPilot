@@ -126,6 +126,12 @@ adb install -r android/app/build/outputs/apk/debug/app-debug.apk
 npx expo start --dev-client --port 8081 --localhost
 ```
 
+#### 4. Android Release APK Download (GitHub Releases)
+- A standalone release APK (`TaxPilot-v1.0.0-android.apk`, compiled with the embedded production Hermes JS bundle) is distributed via **GitHub Releases** rather than committed directly into Git.
+- Download `TaxPilot-v1.0.0-android.apk` from the repository's **Releases** page, enable *"Install unknown apps"* on Android if prompted, and install it directly on your device.
+- On the Sign-In screen, expand **Server Address** to set your running TaxPilot backend URL (or use `http://127.0.0.1:8000` over USB with `adb reverse tcp:8000 tcp:8000`).
+- **Security Guarantee:** `.env` files, local databases (`taxpilot.db`), Vault files, keystores, and `GEMINI_API_KEY` are excluded from both Git and the compiled APK. Gemini API calls run exclusively on your backend server.
+
 ---
 
 ## Seeded Demo Personas (`Password: DemoPass123!`)

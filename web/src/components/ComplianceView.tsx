@@ -1,9 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { apiFetch, type StoredSession } from "@/lib/api";
 import { severityClasses } from "@/lib/format";
 import type { ComplianceCalendarResponse, ComplianceEventOut, TaxYear } from "@/lib/types";
+
+const DEFAULT_AS_OF = "2026-11-22";
+const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 interface Props {
   session: StoredSession;
@@ -18,12 +21,15 @@ export function ComplianceView({
   onSessionUpdate,
   onAlertsCountChange,
 }: Props) {
-  const [asOf, setAsOf] = useState("2026-11-22");
+  const [asOf, setAsOf] = useState(DEFAULT_AS_OF);
+  const lastValidAsOf = useRef(DEFAULT_AS_OF);
   const [calendar, setCalendar] = useState<ComplianceCalendarResponse | null>(null);
   const [statusFilter, setStatusFilter] = useState<"ALL" | "OPEN" | "COMPLETED" | "RESOLVED">("ALL");
   const [loading, setLoading] = useState(true);
   const [syncing, setSyncing] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const isDateValid = ISO_DATE_RE.test(asOf);
 
   const loadCalendar = useCallback(
     async (evalDate: string, signal?: AbortSignal) => {
@@ -40,6 +46,11 @@ export function ComplianceView({
   );
 
   useEffect(() => {
+    if (!ISO_DATE_RE.test(asOf)) {
+      setLoading(false);
+      return;
+    }
+    lastValidAsOf.current = asOf;
     const controller = new AbortController();
     let cancelled = false;
     setLoading(true);
@@ -59,6 +70,8 @@ export function ComplianceView({
   }, [loadCalendar, asOf]);
 
   const handleManualSync = async () => {
+    if (!ISO_DATE_RE.test(asOf)) return;
+    lastValidAsOf.current = asOf;
     setSyncing(true);
     setError(null);
     try {
@@ -78,6 +91,7 @@ export function ComplianceView({
   };
 
   const handleStatusChange = async (evId: string, newStatus: "OPEN" | "COMPLETED" | "DISMISSED") => {
+    const evalDate = ISO_DATE_RE.test(asOf) ? asOf : lastValidAsOf.current;
     setError(null);
     try {
       await apiFetch<ComplianceEventOut>(`/compliance/events/${evId}`, {
@@ -86,7 +100,7 @@ export function ComplianceView({
         onSessionUpdate,
         body: { status: newStatus },
       });
-      await loadCalendar(asOf);
+      await loadCalendar(evalDate);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to update compliance event.");
     }
@@ -112,33 +126,52 @@ export function ComplianceView({
         <div className="flex flex-col gap-3 border-b border-[#E6E4DD] pb-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h2 className="text-base font-semibold text-[#111827]">
-              Compliance Calendar &amp; Statutory Alert Engine (TY{taxYear})
+              Compliance Deadlines (TY{taxYear})
             </h2>
             <p className="text-xs text-[#6B7280]">
-              Tracks Sep 30 deadline, §182A ATL surcharge, §147 Q1–Q4, PSEB expiry, unmatched FX PRCs &amp; SBP 9471 trap.
+              Track filing dates, quarterly advance tax installments, and required documents.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <label htmlFor="comp-asof" className="text-xs font-medium text-[#4B5563]">
-              Evaluate As Of:
+              As of Date:
             </label>
             <input
               id="comp-asof"
               type="date"
               value={asOf}
+              aria-invalid={!isDateValid}
+              aria-describedby={!isDateValid ? "comp-asof-error" : undefined}
               onChange={(e) => setAsOf(e.target.value)}
-              className="rounded-lg border border-[#D1CFC7] bg-white px-2.5 py-1 font-mono text-xs text-[#111827]"
+              className={`rounded-lg border px-2.5 py-1 font-mono text-xs text-[#111827] ${
+                !isDateValid ? "border-amber-500 bg-amber-50" : "border-[#D1CFC7] bg-white"
+              }`}
             />
+            {!isDateValid ? (
+              <button
+                type="button"
+                onClick={() => setAsOf(DEFAULT_AS_OF)}
+                className="rounded-lg border border-amber-300 bg-amber-50 px-2.5 py-1 text-xs font-medium text-amber-900 hover:bg-amber-100"
+              >
+                Reset Date
+              </button>
+            ) : null}
             <button
               type="button"
-              disabled={syncing}
+              disabled={syncing || !isDateValid}
               onClick={handleManualSync}
               className="rounded-lg bg-[#0B5D45] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#094A37] disabled:opacity-60"
             >
-              {syncing ? "Syncing..." : "Re-Evaluate Rules"}
+              {syncing ? "Refreshing..." : "Refresh"}
             </button>
           </div>
         </div>
+
+        {!isDateValid ? (
+          <p id="comp-asof-error" role="status" className="mt-2 text-xs font-medium text-amber-800">
+            Enter a valid YYYY-MM-DD date or click Reset Date ({DEFAULT_AS_OF}).
+          </p>
+        ) : null}
 
         {calendar ? (
           <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -179,7 +212,10 @@ export function ComplianceView({
               No compliance items in {statusFilter} status.
             </p>
           ) : (
-            filtered.map((ev) => (
+            filtered.map((ev) => {
+              const isCovered = ev.metadata_json?.covered_by_recorded_payments === true;
+              const isSettled = ev.status === "RESOLVED" || ev.status === "COMPLETED" || isCovered;
+              return (
               <article
                 key={ev.id}
                 className="flex flex-col justify-between gap-3 rounded-xl border border-[#E6E4DD] bg-white p-4 sm:flex-row sm:items-center"
@@ -192,9 +228,16 @@ export function ComplianceView({
                     <span className="rounded border border-[#D1CFC7] bg-[#F8F7F4] px-2 py-0.5 font-mono text-[0.75rem] font-semibold text-[#374151]">
                       {ev.status}
                     </span>
+                    {isCovered ? (
+                      <span className="rounded border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[0.75rem] font-semibold text-emerald-800">
+                        Covered / Paid
+                      </span>
+                    ) : null}
                     <span className="font-mono text-[0.8125rem] text-[#1D4ED8]">{ev.statutory_ref}</span>
                     <span className="font-mono text-[0.8125rem] text-[#6B7280]">
-                      Due: {ev.due_date} ({ev.days_until_due >= 0 ? `in ${ev.days_until_due}d` : `${Math.abs(ev.days_until_due)}d overdue`})
+                      {isSettled
+                        ? `Due: ${ev.due_date}`
+                        : `Due: ${ev.due_date} (${ev.days_until_due >= 0 ? `in ${ev.days_until_due}d` : `${Math.abs(ev.days_until_due)}d overdue`})`}
                     </span>
                   </div>
                   <p className="text-sm font-medium text-[#111827]">{ev.title}</p>
@@ -229,7 +272,8 @@ export function ComplianceView({
                   ) : null}
                 </div>
               </article>
-            ))
+              );
+            })
           )}
         </div>
       </section>

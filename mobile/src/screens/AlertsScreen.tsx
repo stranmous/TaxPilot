@@ -161,7 +161,7 @@ export function AlertsScreen({
       await hapticSuccess();
       setNotifBanner(
         res.scheduled > 0
-          ? `Scheduled ${res.scheduled} Android local reminder${res.scheduled === 1 ? '' : 's'} on channel "FBR Compliance Deadlines".`
+          ? `Scheduled ${res.scheduled} notification reminder${res.scheduled === 1 ? '' : 's'}.`
           : 'No open Critical/High/Medium events require scheduling.',
       );
     } catch (err) {
@@ -182,7 +182,7 @@ export function AlertsScreen({
       await sendImmediateAlertPreviewAsync(topEv);
       await checkNotifPermission();
       await hapticSuccess();
-      setNotifBanner('Local Android push notification dispatched to system shade.');
+      setNotifBanner('Test notification sent.');
     } catch (err) {
       await checkNotifPermission();
       await hapticWarning();
@@ -196,7 +196,7 @@ export function AlertsScreen({
     return (
       <View style={styles.centerState}>
         <ActivityIndicator size="large" color={Colors.emerald} />
-        <Text style={styles.loadingText}>Evaluating 11 statutory compliance rules...</Text>
+        <Text style={styles.loadingText}>Loading deadlines...</Text>
       </View>
     );
   }
@@ -244,8 +244,8 @@ export function AlertsScreen({
 
       <Card style={{ gap: Spacing.md }}>
         <SectionHeader
-          eyebrow="Android Push Alerts"
-          title="Local Deadline Notifications"
+          eyebrow="Reminders"
+          title="Deadline Notifications"
           right={
             <Badge
               label={permState.granted ? 'Enabled' : 'Permission Needed'}
@@ -255,7 +255,7 @@ export function AlertsScreen({
           }
         />
         <Text style={styles.notifSub}>
-          Schedule FBR Sep 30 return, §147 quarterly advance tax, PSEB renewal, and SBP 9471 warnings directly on Android without external push servers.
+          Get reminders for your FBR Sep 30 return, quarterly advance tax installments, and PSEB renewal.
         </Text>
         <View style={styles.notifBtnRow}>
           <Button
@@ -366,6 +366,9 @@ export function AlertsScreen({
                 ? ev.metadata_json.detail
                 : null;
 
+          const isCovered = ev.metadata_json?.covered_by_recorded_payments === true;
+          const isSettled = ev.status === 'RESOLVED' || ev.status === 'COMPLETED' || isCovered;
+
           return (
             <Card key={ev.id} style={styles.eventCard}>
               <View style={[styles.severityRail, { backgroundColor: railColor }]} />
@@ -375,11 +378,15 @@ export function AlertsScreen({
                   <Badge label={ev.statutory_ref} tone="slate" />
                   <Badge
                     label={
-                      ev.days_until_due < 0
-                        ? `${Math.abs(ev.days_until_due)}d overdue`
-                        : `${ev.days_until_due}d left`
+                      isSettled
+                        ? isCovered
+                          ? 'Covered'
+                          : 'Settled'
+                        : ev.days_until_due < 0
+                          ? `${Math.abs(ev.days_until_due)}d overdue`
+                          : `${ev.days_until_due}d left`
                     }
-                    tone={ev.days_until_due < 0 ? 'crimson' : 'neutral'}
+                    tone={isSettled ? 'emerald' : ev.days_until_due < 0 ? 'crimson' : 'neutral'}
                   />
                 </View>
 

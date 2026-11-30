@@ -201,7 +201,7 @@ dialog.tp-dialog::backdrop {
   background: #fbfaf7;
 }
 
-@container (width < 600px) {
+@container (width < 640px) {
   .tp-table.tp-stack-mobile,
   .tp-table.tp-stack-mobile thead,
   .tp-table.tp-stack-mobile tbody,

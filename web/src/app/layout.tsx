@@ -13,9 +13,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "TaxPilot — AI-Powered Pakistan Tax Intelligence & Compliance",
+  title: "TaxPilot — Pakistan FBR Tax Filing & Ledger",
   description:
-    "Deterministic FBR TY2026/TY2027 tax computation, Sec 116 wealth reconciliation, Document AI, ML analytics, grounded legal copilot, and IRIS-aligned filing export.",
+    "Track income, receipts, Section 116 wealth statements, and FBR IRIS tax returns for Pakistan.",
 };
 
 export default function RootLayout({

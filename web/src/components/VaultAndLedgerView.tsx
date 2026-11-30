@@ -2,7 +2,14 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { apiDownloadBlob, apiFetch, apiUpload, type StoredSession } from "@/lib/api";
-import { TAX_CATEGORIES, formatPkr, getCategoryLabel } from "@/lib/format";
+import {
+  TAX_CATEGORIES,
+  formatDocType,
+  formatOcrStatus,
+  formatPkr,
+  formatTaxSection,
+  getCategoryLabel,
+} from "@/lib/format";
 import type {
   DocumentOut,
   TaxCategory,
@@ -28,7 +35,7 @@ export function VaultAndLedgerView({ session, taxYear, onSessionUpdate }: VaultP
 
   // Upload state
   const [docType, setDocType] = useState("AUTO");
-  const [bankHint, setBankHint] = useState("Unknown");
+  const [bankHint, setBankHint] = useState("");
   const [uploading, setUploading] = useState(false);
   const [dragActive, setDragActive] = useState(false);
 
@@ -107,11 +114,11 @@ export function VaultAndLedgerView({ session, taxYear, onSessionUpdate }: VaultP
       fd.append("file", file);
       fd.append("tax_year", String(taxYear));
       fd.append("doc_type", docType);
-      fd.append("bank_or_wallet", bankHint);
+      fd.append("bank_or_wallet", bankHint.trim() || "Unknown");
       const uploaded = await apiUpload<DocumentOut>("/documents/upload", fd, session, onSessionUpdate);
       await loadAll();
       setBanner(
-        `Processed ${uploaded.original_filename} (${uploaded.doc_type}) -> status ${uploaded.ocr_status}, ${uploaded.transactions_created} transaction(s) added.`,
+        `Uploaded ${uploaded.original_filename} (${uploaded.transactions_created} transaction(s) added).`,
       );
     } catch (err) {
       setError(err instanceof Error ? err.message : "Upload failed.");
@@ -146,7 +153,7 @@ export function VaultAndLedgerView({ session, taxYear, onSessionUpdate }: VaultP
         body: { linked_prc_doc_id: prcDocId },
       });
       await loadAll();
-      setBanner("Linked FX transaction to encrypted bank e-PRC document.");
+      setBanner("Linked transaction to e-PRC document.");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to link PRC document.");
     }
@@ -164,7 +171,7 @@ export function VaultAndLedgerView({ session, taxYear, onSessionUpdate }: VaultP
       });
       setDeleteTarget(null);
       await loadAll();
-      setBanner("Document deleted from encrypted vault.");
+      setBanner("Document deleted.");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to delete document.");
     } finally {
@@ -194,7 +201,7 @@ export function VaultAndLedgerView({ session, taxYear, onSessionUpdate }: VaultP
       setAddTxOpen(false);
       setNewTx({ ...newTx, raw_narration: "", amount_pkr: "" });
       await loadAll();
-      setBanner("Added transaction & classified via trained Pakistani ML model.");
+      setBanner("Transaction added.");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to create transaction.");
     } finally {
@@ -245,10 +252,10 @@ export function VaultAndLedgerView({ session, taxYear, onSessionUpdate }: VaultP
         <div className="flex flex-col gap-3 border-b border-[#E6E4DD] pb-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h2 className="text-base font-semibold text-[#111827]">
-              Encrypted Evidence Vault &amp; Local CPU Document AI (TY{taxYear})
+              Document Vault (TY{taxYear})
             </h2>
             <p className="text-xs text-[#6B7280]">
-              AES-256-GCM encrypted at rest · PyMuPDF + RapidOCR extraction · SHA-256 duplicate &amp; arithmetic verification
+              Upload bank statements, e-PRCs, salary slips, and tax certificates for automatic extraction.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -300,10 +307,10 @@ export function VaultAndLedgerView({ session, taxYear, onSessionUpdate }: VaultP
             Drop Pakistani bank CSV, e-PRC image/PDF, salary slip, or WHT utility bill here
           </p>
           <p className="mt-1 text-xs text-[#6B7280]">
-            Max 15 MB · Local CPU OCR only — raw financial files never leave TaxPilot for external AI APIs
+            Max 15 MB · Supports bank CSVs, e-PRCs, salary slips, and utility tax bills
           </p>
           <label className="mt-3 cursor-pointer rounded-lg bg-[#0B5D45] px-4 py-2 text-xs font-semibold text-white hover:bg-[#094A37]">
-            {uploading ? "Encrypting & Running OCR..." : "Select Document to Upload"}
+            {uploading ? "Processing Document..." : "Select Document to Upload"}
             <input
               type="file"
               disabled={uploading}
@@ -320,7 +327,7 @@ export function VaultAndLedgerView({ session, taxYear, onSessionUpdate }: VaultP
         {/* Uploaded Documents Grid */}
         {docs.length === 0 ? (
           <p className="mt-4 rounded-lg border border-[#E6E4DD] bg-[#F8F7F4] p-4 text-xs text-[#6B7280]">
-            No vault documents uploaded for TY{taxYear} yet. Upload a CSV statement, PRC, salary slip, or WHT bill above.
+            No documents uploaded for TY{taxYear} yet. Upload a CSV statement, PRC, salary slip, or WHT bill above.
           </p>
         ) : (
           <div className="mt-4 grid min-w-0 gap-3 md:grid-cols-2">
@@ -338,8 +345,8 @@ export function VaultAndLedgerView({ session, taxYear, onSessionUpdate }: VaultP
                         <p className="truncate text-sm font-semibold text-[#111827]" title={doc.original_filename}>
                           {doc.original_filename}
                         </p>
-                        <p className="mt-0.5 font-mono text-[0.8125rem] text-[#6B7280]">
-                          {doc.doc_type} · SHA-256 {doc.sha256_hash.slice(0, 12)}…
+                        <p className="mt-0.5 text-[0.8125rem] text-[#6B7280]">
+                          {formatDocType(doc.doc_type)}
                         </p>
                       </div>
                       <span
@@ -351,7 +358,7 @@ export function VaultAndLedgerView({ session, taxYear, onSessionUpdate }: VaultP
                               : "border-red-200 bg-red-50 text-red-800"
                         }`}
                       >
-                        {doc.ocr_status}
+                        {formatOcrStatus(doc.ocr_status)}
                       </span>
                     </div>
 
@@ -405,7 +412,7 @@ export function VaultAndLedgerView({ session, taxYear, onSessionUpdate }: VaultP
                       }
                       className="rounded-md border border-[#D1CFC7] bg-white px-2.5 py-1 text-xs font-medium text-[#0B5D45] hover:bg-[#ECFDF5]"
                     >
-                      Decrypt &amp; Download
+                      Download
                     </button>
                     <button
                       type="button"
@@ -427,10 +434,10 @@ export function VaultAndLedgerView({ session, taxYear, onSessionUpdate }: VaultP
         <div className="flex flex-col gap-3 border-b border-[#E6E4DD] pb-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h2 id="tx-ledger-caption" className="text-base font-semibold text-[#111827]">
-              Transaction Ledger &amp; ML Category Review (TY{taxYear})
+              Transaction Ledger (TY{taxYear})
             </h2>
             <p className="text-xs text-[#6B7280]">
-              Classifications powered by locally running Pakistani TF-IDF + Tabular LogReg model (OOD Macro-F1 0.9406)
+              Review categorized transactions and adjust any category if needed.
             </p>
           </div>
           <button
@@ -514,8 +521,8 @@ export function VaultAndLedgerView({ session, taxYear, onSessionUpdate }: VaultP
                 <th>Date / Bank</th>
                 <th>Narration</th>
                 <th className="text-right">Amount</th>
-                <th>ML Confidence</th>
-                <th>Tax Category (1-Tap Override)</th>
+                <th>Confidence</th>
+                <th>Tax Category</th>
                 <th>PRC Evidence</th>
               </tr>
             </thead>
@@ -561,7 +568,7 @@ export function VaultAndLedgerView({ session, taxYear, onSessionUpdate }: VaultP
                         {tx.direction === "CREDIT" ? "+" : "-"}
                         {formatPkr(tx.amount_pkr)}
                       </td>
-                      <td data-label="ML Confidence" className="whitespace-nowrap">
+                      <td data-label="Confidence" className="whitespace-nowrap">
                         <span
                           className={`rounded border px-1.5 py-0.5 font-mono text-[0.75rem] font-semibold ${
                             tx.user_confirmed_category
@@ -572,10 +579,10 @@ export function VaultAndLedgerView({ session, taxYear, onSessionUpdate }: VaultP
                           }`}
                         >
                           {tx.user_confirmed_category
-                            ? "CONFIRMED"
+                            ? "Confirmed"
                             : confPct !== null
-                              ? `${confPct}% ML`
-                              : "MANUAL"}
+                              ? `${confPct}%`
+                              : "Manual"}
                         </span>
                       </td>
                       <td data-label="Category">
@@ -595,7 +602,7 @@ export function VaultAndLedgerView({ session, taxYear, onSessionUpdate }: VaultP
                         tx.predicted_category &&
                         tx.user_confirmed_category !== tx.predicted_category ? (
                           <span className="mt-0.5 block text-[0.75rem] text-[#6B7280]">
-                            ML suggested: {getCategoryLabel(tx.predicted_category)}
+                            Suggested: {getCategoryLabel(tx.predicted_category)}
                           </span>
                         ) : null}
                       </td>
@@ -627,7 +634,7 @@ export function VaultAndLedgerView({ session, taxYear, onSessionUpdate }: VaultP
                             </span>
                           )
                         ) : (
-                          <span className="text-[0.8125rem] text-[#6B7280]">{tx.tax_section}</span>
+                          <span className="text-[0.8125rem] text-[#6B7280]">{formatTaxSection(tx.tax_section)}</span>
                         )}
                       </td>
                     </tr>
@@ -643,12 +650,8 @@ export function VaultAndLedgerView({ session, taxYear, onSessionUpdate }: VaultP
       <ModalDialog
         open={inspectDoc !== null}
         onClose={() => setInspectDoc(null)}
-        title={inspectDoc ? inspectDoc.original_filename : "Document Extraction"}
-        subtitle={
-          inspectDoc
-            ? `${inspectDoc.doc_type} · Method: ${inspectDoc.extracted_json?.ocr_method ?? "N/A"}`
-            : undefined
-        }
+        title={inspectDoc ? inspectDoc.original_filename : "Document Details"}
+        subtitle={inspectDoc ? formatDocType(inspectDoc.doc_type) : undefined}
       >
         {inspectDoc ? (
           <div className="space-y-4">
@@ -677,8 +680,8 @@ export function VaultAndLedgerView({ session, taxYear, onSessionUpdate }: VaultP
       <ModalDialog
         open={deleteTarget !== null}
         onClose={() => setDeleteTarget(null)}
-        title="Delete Encrypted Document?"
-        subtitle="Removes the encrypted file from Vault disk and detaches source links."
+        title="Delete Document?"
+        subtitle="This removes the document and unlinks its source entries."
         footer={
           <>
             <button
@@ -711,7 +714,7 @@ export function VaultAndLedgerView({ session, taxYear, onSessionUpdate }: VaultP
         open={addTxOpen}
         onClose={() => setAddTxOpen(false)}
         title={`Add Transaction (TY${taxYear})`}
-        subtitle="Automatically classified using TaxPilot's local Pakistani ML model."
+        subtitle="Transactions are categorized automatically."
       >
         <form onSubmit={handleAddTransaction} className="space-y-3">
           <div className="grid gap-3 sm:grid-cols-2">

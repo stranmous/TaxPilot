@@ -1,10 +1,13 @@
 from __future__ import annotations
 
 import json
+import logging
 import re
 from functools import lru_cache
 from pathlib import Path
 from typing import Any, Literal
+
+logger = logging.getLogger(__name__)
 
 import numpy as np
 from fastembed import TextEmbedding
@@ -148,3 +151,15 @@ def retrieve_chunks(
             )
         )
     return results
+
+
+def warm_retriever_cache(corpus_dir: Path | None = None) -> bool:
+    """Pre-loads the BM25 corpus and fastembed ONNX embedder so the first Copilot query is sub-second."""
+    try:
+        target_dir = (corpus_dir or get_settings().rag_corpus_path).resolve()
+        idx = _load_index_for_dir(str(target_dir))
+        _ = idx.embedder
+        return True
+    except Exception as exc:
+        logger.warning("RAG retriever warmup skipped: %s", exc)
+        return False

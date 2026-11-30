@@ -492,6 +492,8 @@ def test_seed_demo_three_personas_end_to_end_reconciled_and_exportable(client, d
             assert "UNMATCHED_FX_PRC_ALERT" in keys
             assert "SEC147_Q1" in keys
             assert keys["SEC147_Q1"]["metadata_json"]["covered_by_recorded_payments"] is True
+            assert keys["SEC147_Q1"]["status"] == "RESOLVED"
+            assert "Covered" in keys["SEC147_Q1"]["title"]
             uid_bilal = login.json()["user"]["id"]
             bilal_risk = db_session.query(RiskAssessment).filter_by(user_id=uid_bilal, tax_year=2027).one()
             assert float(bilal_risk.overall_score) >= 35.0
@@ -620,3 +622,27 @@ def test_post_snapshot_document_upload_updates_live_tax_summary(client, db_sessi
     reverted = client.get("/api/v1/tax/summary?tax_year=2027", headers=headers).json()
     assert Decimal(reverted["tax_input"]["wht_236_telecom_paid_pkr"]) == base_telecom_wht
     assert Decimal(reverted["tax_result"]["admitted_tax_payable_pkr"]) == base_payable
+
+
+def test_persist_tax_calculate_syncs_tax_profile_flags(client, db_session):
+    """Persisting /tax/calculate updates TaxProfile regime flags (e.g. PSEB) so profile, sidebar, and forecaster stay in sync."""
+    seed_demo_data(db_session, write_sample_docs=False)
+    login = client.post(
+        "/api/v1/auth/login",
+        json={"email": "hamza.freelancer@taxpilot.pk", "password": "DemoPass123!"},
+    )
+    assert login.status_code == 200
+    headers = {"Authorization": f"Bearer {login.json()['access_token']}"}
+
+    before_prof = client.get("/api/v1/profile/2027", headers=headers)
+    assert before_prof.status_code == 200
+    assert before_prof.json()["is_pseb_registered"] is True
+
+    summary_in = client.get("/api/v1/tax/summary?tax_year=2027", headers=headers).json()["tax_input"]
+    summary_in["is_pseb_registered"] = False
+    calc = client.post("/api/v1/tax/calculate?persist=true", headers=headers, json=summary_in)
+    assert calc.status_code == 200, calc.text
+
+    after_prof = client.get("/api/v1/profile/2027", headers=headers)
+    assert after_prof.status_code == 200
+    assert after_prof.json()["is_pseb_registered"] is False

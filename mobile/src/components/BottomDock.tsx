@@ -22,7 +22,7 @@ const TABS: Array<{
   { id: 'queue', label: 'Queue', icon: 'layers' },
   { id: 'scan', label: 'Scan', icon: 'camera', isScanFocal: true },
   { id: 'alerts', label: 'Alerts', icon: 'bell' },
-  { id: 'copilot', label: 'Copilot', icon: 'message-square' },
+  { id: 'copilot', label: 'Assistant', icon: 'message-square' },
 ];
 
 export function BottomDock({

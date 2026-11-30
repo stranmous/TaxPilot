@@ -22,6 +22,14 @@ export function AuthGate({ onAuthenticated }: AuthGateProps) {
   const [busyPersona, setBusyPersona] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
+  const switchMode = (nextMode: "login" | "register") => {
+    setMode(nextMode);
+    setEmail("");
+    setPassword("");
+    setShowPassword(false);
+    setError(null);
+  };
+
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setError(null);
@@ -73,64 +81,28 @@ export function AuthGate({ onAuthenticated }: AuthGateProps) {
 
   return (
     <main className="min-h-screen bg-[#F8F7F4] text-[#111827]">
-      <div className="mx-auto grid min-h-screen max-w-6xl grid-cols-1 gap-10 px-4 py-8 sm:px-6 lg:grid-cols-12 lg:items-center lg:py-16">
-        {/* Left editorial architectural column */}
-        <section className="min-w-0 space-y-8 lg:col-span-7">
-          <div className="space-y-3">
+      <div className="mx-auto grid min-h-screen max-w-6xl grid-cols-1 gap-8 px-4 py-6 sm:px-6 lg:grid-cols-12 lg:items-center lg:py-8">
+        {/* Left account switcher column */}
+        <section className="min-w-0 space-y-6 lg:col-span-7">
+          <div className="space-y-2.5">
             <div className="inline-flex items-center gap-2 rounded-full border border-[#D1CFC7] bg-white px-3 py-1 text-xs font-medium text-[#0B5D45]">
               <span className="h-2 w-2 rounded-full bg-[#0B5D45]" aria-hidden="true" />
-              FBR Income Tax Ordinance 2001 · TY2026 &amp; TY2027
+              Pakistan FBR · TY2026 &amp; TY2027
             </div>
             <h1 className="text-3xl font-semibold tracking-tight text-[#111827] sm:text-4xl">
-              TaxPilot Pakistan Tax Intelligence &amp; Filing Ledger
+              TaxPilot
             </h1>
-            <p className="max-w-2xl text-base leading-relaxed text-[#4B5563]">
-              Deterministic PKR tax engine, independent Section 116 anti-plug wealth solver,
-              local CPU OCR evidence vault, OOD-validated transaction classifier, and cited legal copilot.
+            <p className="max-w-xl text-sm leading-relaxed text-[#4B5563]">
+              Sign in to manage your income tax returns, receipts, Section 116 wealth statement, and IRIS exports.
             </p>
           </div>
 
-          <div className="grid gap-3 sm:grid-cols-2">
-            {[
-              {
-                label: "Zero LLM Tax Math",
-                detail: "Pure Decimal FBR slabs (TY2026 FA 2025 & TY2027 FA 2026), Sec 154A, Sec 154B, Sec 153 & Sec 61/63 credits.",
-              },
-              {
-                label: "Section 116 Anti-Plug",
-                detail: "Reconciles Opening + Inflows - Outflows == Closing Wealth against bank-inferred living expenses.",
-              },
-              {
-                label: "Local OCR & AES-256 Vault",
-                detail: "Meezan/HBL/Alfalah/Payoneer statements, PRCs (SBP 9186 vs 9471 check) & utility WHT bills processed locally.",
-              },
-              {
-                label: "PII-Scrubbed Legal Copilot",
-                detail: "CNICs, IBANs, phones & names are redacted before any external query; verbatim citations verified.",
-              },
-            ].map((item) => (
-              <div
-                key={item.label}
-                className="rounded-xl border border-[#E6E4DD] bg-white p-4"
-              >
-                <p className="text-sm font-semibold text-[#111827]">{item.label}</p>
-                <p className="mt-1 text-xs leading-relaxed text-[#4B5563]">{item.detail}</p>
-              </div>
-            ))}
-          </div>
-
-          {/* Seeded Pakistani Personas quick-launch */}
-          <div className="rounded-xl border border-[#E6E4DD] bg-white p-5">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E6E4DD] pb-3">
-              <div>
-                <h2 className="text-sm font-semibold text-[#111827]">
-                  Quick-Launch Seeded Pakistani Taxpayer Accounts
-                </h2>
-                <p className="text-xs text-[#6B7280]">
-                  Authenticates cleanly against SQLite / Argon2id with pre-loaded bank statements, PRCs &amp; filings.
-                </p>
-              </div>
-              <span className="font-mono text-[0.8125rem] text-[#6B7280]">POST /api/v1/auth/login</span>
+          <div className="rounded-xl border border-[#E6E4DD] bg-white p-4">
+            <div className="border-b border-[#E6E4DD] pb-2.5">
+              <h2 className="text-sm font-semibold text-[#111827]">Demo Accounts</h2>
+              <p className="text-xs text-[#6B7280]">
+                Select a sample taxpayer profile to sign in with one click.
+              </p>
             </div>
 
             <div className="mt-3 grid gap-2.5 md:grid-cols-3">
@@ -145,21 +117,21 @@ export function AuthGate({ onAuthenticated }: AuthGateProps) {
                     className="group flex flex-col justify-between rounded-lg border border-[#E6E4DD] bg-[#F8F7F4] p-3 text-left transition hover:border-[#0B5D45] hover:bg-[#ECFDF5]/60 disabled:opacity-60"
                   >
                     <div>
-                      <div className="flex flex-wrap items-center justify-between gap-1">
-                        <span className="text-sm font-semibold text-[#111827] group-hover:text-[#0B5D45]">
+                      <div className="flex items-start justify-between gap-1.5">
+                        <span className="text-sm font-semibold leading-tight text-[#111827] group-hover:text-[#0B5D45]">
                           {p.name}
                         </span>
-                        <span className="rounded border border-[#D1CFC7] bg-white px-1.5 py-0.5 text-[0.75rem] font-medium text-[#4B5563]">
+                        <span className="shrink-0 whitespace-nowrap rounded border border-[#D1CFC7] bg-white px-1.5 py-0.5 text-[0.75rem] font-medium text-[#4B5563]">
                           {p.city}
                         </span>
                       </div>
-                      <p className="mt-1 inline-block rounded bg-[#ECFDF5] px-1.5 py-0.5 text-[0.8125rem] font-medium text-[#0B5D45]">
+                      <p className="mt-1.5 inline-block rounded bg-[#ECFDF5] px-1.5 py-0.5 text-[0.8125rem] font-medium text-[#0B5D45]">
                         {p.badge}
                       </p>
                       <p className="mt-1.5 text-xs leading-snug text-[#4B5563]">{p.summary}</p>
                     </div>
-                    <span className="mt-3 text-xs font-semibold text-[#0B5D45]">
-                      {isLoading ? "Signing in..." : "Sign in as " + p.name.split(" ")[0] + " ->"}
+                    <span className="mt-2.5 text-xs font-semibold text-[#0B5D45]">
+                      {isLoading ? "Signing in..." : `Sign in as ${p.name.split(" ")[0]} ->`}
                     </span>
                   </button>
                 );
@@ -170,14 +142,11 @@ export function AuthGate({ onAuthenticated }: AuthGateProps) {
 
         {/* Right Auth Form Column */}
         <section className="min-w-0 lg:col-span-5">
-          <div className="rounded-2xl border border-[#E6E4DD] bg-white p-6 shadow-sm sm:p-8">
+          <div className="rounded-2xl border border-[#E6E4DD] bg-white p-6 shadow-sm sm:p-7">
             <div className="flex rounded-lg border border-[#E6E4DD] bg-[#F8F7F4] p-1">
               <button
                 type="button"
-                onClick={() => {
-                  setMode("login");
-                  setError(null);
-                }}
+                onClick={() => switchMode("login")}
                 className={`flex-1 rounded-md py-2 text-sm font-medium transition ${
                   mode === "login"
                     ? "bg-white text-[#111827] shadow-xs"
@@ -188,10 +157,7 @@ export function AuthGate({ onAuthenticated }: AuthGateProps) {
               </button>
               <button
                 type="button"
-                onClick={() => {
-                  setMode("register");
-                  setError(null);
-                }}
+                onClick={() => switchMode("register")}
                 className={`flex-1 rounded-md py-2 text-sm font-medium transition ${
                   mode === "register"
                     ? "bg-white text-[#111827] shadow-xs"
@@ -209,7 +175,7 @@ export function AuthGate({ onAuthenticated }: AuthGateProps) {
                     Full Legal Name
                   </label>
                   <span id="fullname-hint" className="mt-0.5 block text-[0.8125rem] text-[#6B7280]">
-                    Matches CNIC / NTN taxpayer record
+                    Matches your CNIC or NTN record
                   </span>
                   <input
                     id="auth-fullname"
@@ -233,7 +199,7 @@ export function AuthGate({ onAuthenticated }: AuthGateProps) {
                   Email Address
                 </label>
                 <span id="email-hint" className="mt-0.5 block text-[0.8125rem] text-[#6B7280]">
-                  Format: name@domain.pk
+                  e.g. name@domain.pk
                 </span>
                 <input
                   id="auth-email"
@@ -319,7 +285,7 @@ export function AuthGate({ onAuthenticated }: AuthGateProps) {
                   </div>
                   <div className="sm:col-span-2">
                     <label htmlFor="auth-segment" className="block text-xs font-semibold text-[#111827]">
-                      Primary Taxpayer Segment
+                      Primary Taxpayer Category
                     </label>
                     <select
                       id="auth-segment"
@@ -354,15 +320,11 @@ export function AuthGate({ onAuthenticated }: AuthGateProps) {
                 {busy
                   ? mode === "login"
                     ? "Signing in..."
-                    : "Creating encrypted profile..."
+                    : "Creating account..."
                   : mode === "login"
                     ? "Sign In"
                     : "Create Account"}
               </button>
-
-              <p className="border-t border-[#E6E4DD] pt-3 text-[0.8125rem] leading-relaxed text-[#6B7280]">
-                Self-preparation tax ledger compliant with ITO 2001 Sec 223. CNIC, NTN, PSEB &amp; vault files are encrypted at rest with AES-256-GCM.
-              </p>
             </form>
           </div>
         </section>

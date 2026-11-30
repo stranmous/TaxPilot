@@ -96,7 +96,7 @@ export function AccountSheet({
     <SheetModal
       visible={visible}
       onClose={onClose}
-      eyebrow="Taxpayer Vault Session"
+      eyebrow="Account"
       title={session.user.full_name}
     >
       <View style={{ gap: Spacing.md }}>
@@ -108,7 +108,6 @@ export function AccountSheet({
                 {profile ? SEGMENT_LABELS[profile.taxpayer_segment] : 'Taxpayer Profile'}
               </Text>
             </View>
-            <Badge label="SecureStore" tone="emerald" icon="lock" />
           </View>
           {profile ? (
             <View style={styles.chipRow}>
@@ -125,7 +124,7 @@ export function AccountSheet({
         </Card>
 
         <View style={{ gap: Spacing.sm }}>
-          <Text style={styles.groupHeading}>Quick Demo Persona Switch</Text>
+          <Text style={styles.groupHeading}>Switch Account</Text>
           {switchError ? (
             <Text style={styles.errInline}>{switchError}</Text>
           ) : null}
@@ -161,7 +160,7 @@ export function AccountSheet({
         </View>
 
         <View style={{ gap: Spacing.sm }}>
-          <Text style={styles.groupHeading}>Backend Endpoint (adb reverse)</Text>
+          <Text style={styles.groupHeading}>Server Connection</Text>
           <TextInput
             value={endpointDraft}
             onChangeText={setEndpointDraft}
@@ -181,7 +180,7 @@ export function AccountSheet({
               style={{ flex: 1 }}
             />
             <Button
-              label="Reset Localhost"
+              label="Reset Default"
               variant="secondary"
               compact
               disabled={testing}
@@ -212,7 +211,7 @@ export function AccountSheet({
         </View>
 
         <Button
-          label="Sign Out & Wipe SecureStore Tokens"
+          label="Sign Out"
           icon="log-out"
           variant="danger"
           onPress={() => void onSignOut()}

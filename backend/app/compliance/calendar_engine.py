@@ -71,6 +71,7 @@ class _CandidateEvent:
     severity: Literal["CRITICAL", "HIGH", "MEDIUM", "INFO"]
     statutory_ref: str
     metadata: dict[str, Any]
+    auto_resolved: bool = False
 
 
 def _deadline_severity(days_until_due: int) -> Literal["CRITICAL", "HIGH", "MEDIUM", "INFO"]:
@@ -276,20 +277,25 @@ def _build_candidates(
             q_days = (q_due - as_of).days
             if is_covered:
                 q_sev: Literal["CRITICAL", "HIGH", "MEDIUM", "INFO"] = "INFO"
+                q_title = f"Sec 147 Quarterly Advance Tax {q_label} Covered ({q_due.isoformat()}) — Est. Rs {est_amt:,.0f} Paid"
             elif q_days < 0:
                 q_sev = "CRITICAL"
+                q_title = f"Sec 147 Quarterly Advance Tax {q_label} Due ({q_due.isoformat()}) — Est. Rs {est_amt:,.0f}"
             elif q_days <= 21:
                 q_sev = "HIGH"
+                q_title = f"Sec 147 Quarterly Advance Tax {q_label} Due ({q_due.isoformat()}) — Est. Rs {est_amt:,.0f}"
             elif q_days <= 60:
                 q_sev = "MEDIUM"
+                q_title = f"Sec 147 Quarterly Advance Tax {q_label} Due ({q_due.isoformat()}) — Est. Rs {est_amt:,.0f}"
             else:
                 q_sev = "INFO"
+                q_title = f"Sec 147 Quarterly Advance Tax {q_label} Due ({q_due.isoformat()}) — Est. Rs {est_amt:,.0f}"
 
             candidates.append(
                 _CandidateEvent(
                     event_key=f"SEC147_{q_label}",
                     event_type="SEC147_ADVANCE_TAX",
-                    title=f"Sec 147 Quarterly Advance Tax {q_label} Due ({q_due.isoformat()}) — Est. Rs {est_amt:,.0f}",
+                    title=q_title,
                     due_date=q_due,
                     severity=q_sev,
                     statutory_ref="Sec 147(4A)/(5)",
@@ -300,6 +306,7 @@ def _build_candidates(
                         "advance_tax_paid_recorded_pkr": str(comp_adv_paid),
                         "covered_by_recorded_payments": is_covered,
                     },
+                    auto_resolved=is_covered,
                 )
             )
 
@@ -657,7 +664,7 @@ def sync_compliance_calendar(
                 title=cand.title,
                 due_date=cand.due_date,
                 severity=cand.severity,
-                status="OPEN",
+                status="RESOLVED" if cand.auto_resolved else "OPEN",
                 statutory_ref=cand.statutory_ref,
                 metadata_json=dict(cand.metadata),
             )
@@ -671,7 +678,9 @@ def sync_compliance_calendar(
             existing.statutory_ref = cand.statutory_ref
             # Assign a fresh dict so SQLAlchemy tracks JSON updates reliably
             existing.metadata_json = dict(cand.metadata)
-            if existing.status == "RESOLVED":
+            if cand.auto_resolved and existing.status == "OPEN":
+                existing.status = "RESOLVED"
+            elif not cand.auto_resolved and existing.status == "RESOLVED":
                 existing.status = "OPEN"
 
     for key, row in by_key.items():

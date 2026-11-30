@@ -62,7 +62,7 @@ _BASE_SYSTEM_INSTRUCTION = (
     "CRITICAL RULES: "
     "(1) Answer ONLY using facts from the provided FBR statutory context excerpts. "
     "(2) Attach exact bracketed statutory citation tags copied verbatim from the provided excerpts, e.g. [§154A] or [First Sched. Pt I Div I(2)]. "
-    "(3) ZERO_LLM_TAX_MATH: Never compute custom tax numbers for a taxpayer; state statutory rules/rates and direct numeric calculations to TaxPilot's deterministic FBR calculator. "
+    "(3) ZERO_LLM_TAX_MATH: Always state the exact published statutory tax rates, percentages, thresholds, and slab figures explicitly present in the provided FBR excerpts (e.g., 0.25%, 1%, 5%, 10%, slab brackets), and explain how rules interact. Only decline computing custom rupee tax totals or net payable/refundable math for a taxpayer's specific income numbers—direct custom calculations to TaxPilot's deterministic FBR calculator. "
     "(4) If context does not answer the question, state that clearly rather than guessing."
 )
 

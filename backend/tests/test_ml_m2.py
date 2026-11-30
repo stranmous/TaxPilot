@@ -370,3 +370,17 @@ def test_analytics_api_auth_validation_and_persist_false(client, db_session):
     assert c_resp.status_code == 200
     logs = client.get("/api/v1/security/audit-log", headers=headers).json()
     assert logs[0]["action"] == "TX_CLASSIFIED"
+
+
+def test_retail_living_expense_guard_prevents_231ab_misclassification():
+    preds = classify_transactions([
+        TxClassifyInput(raw_narration="CARREFOUR & FAMILY LIVING EXPENSES LAHORE", amount_pkr=185000, direction="DEBIT"),
+        TxClassifyInput(raw_narration="METRO CASH & CARRY GROCERIES HOUSEHOLD LHR", amount_pkr=65000, direction="DEBIT"),
+        TxClassifyInput(raw_narration="NAHEED SUPERMARKET & FAMILY LIVING KHI", amount_pkr=240000, direction="DEBIT"),
+        TxClassifyInput(raw_narration="SAFA GOLD MALL & HOUSEHOLD EXPENSES ISB", amount_pkr=210000, direction="DEBIT"),
+        TxClassifyInput(raw_narration="ATM CASH WITHDRAWAL HBL GULBERG LHR", amount_pkr=185000, direction="DEBIT"),
+    ])
+    for i in range(4):
+        assert preds[i].predicted_category == "PERSONAL_LIVING_EXPENSE"
+        assert preds[i].suggested_tax_section == "WEALTH_7089"
+    assert preds[4].predicted_category == "CASH_WITHDRAWAL_231AB"

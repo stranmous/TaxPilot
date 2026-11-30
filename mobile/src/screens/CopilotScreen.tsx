@@ -41,30 +41,45 @@ const STARTER_PROMPTS = [
   'Explain Sec 63 VPS retirement tax credit limits for freelancers.',
 ];
 
-function FormattedMessageText({ content }: { content: string }) {
-  const normalized = content.replace(/^- /gm, '• ');
-  const parts = normalized.split(/(\*\*[^*]+\*\*|`[^`]+`)/g);
-  return (
-    <Text style={styles.msgBody}>
-      {parts.map((part, idx) => {
-        if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
-          return (
-            <Text key={idx} style={styles.msgBold}>
-              {part.slice(2, -2)}
-            </Text>
-          );
-        }
-        if (part.startsWith('`') && part.endsWith('`') && part.length > 2) {
-          return (
-            <Text key={idx} style={styles.msgCode}>
-              {part.slice(1, -1)}
-            </Text>
-          );
-        }
-        return part;
-      })}
-    </Text>
+function renderInlineParts(
+  text: string,
+  italic = false,
+): React.ReactNode[] {
+  const parts = text.split(
+    /(\*\*(?:[^*]|\*(?!\*))+\*\*|\*(?:[^*]|\*\*[^*]+\*\*)+\*|`[^`]+`)/g,
   );
+  return parts.map((part, idx) => {
+    if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
+      return (
+        <Text
+          key={idx}
+          style={[styles.msgBold, italic && styles.msgItalic]}
+        >
+          {renderInlineParts(part.slice(2, -2), italic)}
+        </Text>
+      );
+    }
+    if (part.startsWith('*') && part.endsWith('*') && part.length > 2) {
+      return (
+        <Text key={idx} style={styles.msgItalic}>
+          {renderInlineParts(part.slice(1, -1), true)}
+        </Text>
+      );
+    }
+    if (part.startsWith('`') && part.endsWith('`') && part.length > 2) {
+      return (
+        <Text key={idx} style={[styles.msgCode, italic && styles.msgItalic]}>
+          {part.slice(1, -1)}
+        </Text>
+      );
+    }
+    return part;
+  });
+}
+
+function FormattedMessageText({ content }: { content: string }) {
+  const normalized = content.replace(/^[-*]\s+/gm, '• ');
+  return <Text style={styles.msgBody}>{renderInlineParts(normalized)}</Text>;
 }
 
 export function CopilotScreen({
@@ -79,10 +94,6 @@ export function CopilotScreen({
   const [sending, setSending] = useState(false);
   const [loadingSessions, setLoadingSessions] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [lastMeta, setLastMeta] = useState<Pick<
-    CopilotAskResponse,
-    'generation_mode' | 'model_name' | 'disclaimer' | 'refused' | 'pii_redacted_types'
-  > | null>(null);
 
   const [activeCitation, setActiveCitation] = useState<CitationOut | null>(null);
   const scrollRef = useRef<ComponentRef<typeof ScrollView> | null>(null);
@@ -99,7 +110,7 @@ export function CopilotScreen({
         setSessions(list);
       } catch (err) {
         if (err instanceof Error && err.name === 'AbortError') return;
-        setError(err instanceof Error ? err.message : 'Unable to load Copilot sessions.');
+        setError(err instanceof Error ? err.message : 'Unable to load conversations.');
       } finally {
         setLoadingSessions(false);
       }
@@ -117,7 +128,6 @@ export function CopilotScreen({
     void hapticTick();
     setActiveSessionId(sessionId);
     setError(null);
-    setLastMeta(null);
     try {
       const msgs = await apiFetch<CopilotMessageOut[]>(
         `/copilot/sessions/${sessionId}/messages`,
@@ -133,7 +143,6 @@ export function CopilotScreen({
     void hapticTick();
     setActiveSessionId(null);
     setMessages([]);
-    setLastMeta(null);
     setError(null);
   };
 
@@ -159,13 +168,6 @@ export function CopilotScreen({
       });
       await hapticSuccess();
       setActiveSessionId(resp.session_id);
-      setLastMeta({
-        generation_mode: resp.generation_mode,
-        model_name: resp.model_name,
-        disclaimer: resp.disclaimer,
-        refused: resp.refused,
-        pii_redacted_types: resp.pii_redacted_types,
-      });
 
       const nowIso = new Date().toISOString();
       setMessages((prev) => [
@@ -191,7 +193,7 @@ export function CopilotScreen({
       setTimeout(() => scrollRef.current?.scrollToEnd({ animated: true }), 120);
     } catch (err) {
       await hapticWarning();
-      setError(err instanceof Error ? err.message : 'Copilot request failed.');
+      setError(err instanceof Error ? err.message : 'Assistant request failed.');
     } finally {
       setSending(false);
     }
@@ -205,7 +207,7 @@ export function CopilotScreen({
       <View style={styles.shieldBar}>
         <Feather name="shield" size={14} color={Colors.emerald} />
         <Text style={styles.shieldText} numberOfLines={2}>
-          Fail-Closed PII Gate: CNIC, NTN, IBAN &amp; Phones scrubbed before storage or Gemini API.
+          Your personal details (CNIC, IBAN, phone) are kept private.
         </Text>
       </View>
 
@@ -269,17 +271,17 @@ export function CopilotScreen({
         {messages.length === 0 ? (
           <View style={{ gap: Spacing.md }}>
             <Card style={{ gap: Spacing.sm }}>
-              <Text style={Typography.eyebrow}>Grounded Legal RAG · 189 Verbatim Chunks</Text>
+              <Text style={Typography.eyebrow}>Tax Assistant</Text>
               <Text style={Typography.sectionTitle}>
-                Ask Pakistan ITO 2001 &amp; Finance Act 2026
+                Pakistan Income Tax &amp; FBR Rules
               </Text>
               <Text style={styles.introSub}>
-                Answers cite verbatim FBR sections only. Statutory math always stays inside TaxPilot’s deterministic Decimal engine.
+                Get answers grounded in Pakistan tax law with section citations.
               </Text>
             </Card>
 
             <View style={{ gap: Spacing.sm }}>
-              <Text style={Typography.eyebrow}>Starter Statutory Queries</Text>
+              <Text style={Typography.eyebrow}>Suggested Questions</Text>
               {STARTER_PROMPTS.map((prompt) => (
                 <Pressable
                   key={prompt}
@@ -305,11 +307,11 @@ export function CopilotScreen({
               >
                 <View style={styles.msgHeader}>
                   <Text style={[styles.msgRole, isUser && { color: Colors.emeraldDark }]}>
-                    {isUser ? 'Taxpayer Query' : 'TaxPilot Statutory Counsel'}
+                    {isUser ? 'You' : 'Tax Assistant'}
                   </Text>
                   {m.pii_redactions_count > 0 ? (
                     <Badge
-                      label={`PII Scrubbed (${m.pii_redactions_count})`}
+                      label="Privacy Protected"
                       tone="amber"
                       icon="shield"
                     />
@@ -339,23 +341,13 @@ export function CopilotScreen({
             );
           })
         )}
-
-        {lastMeta ? (
-          <View style={styles.metaFoot}>
-            <Text style={styles.metaText}>
-              Mode: {lastMeta.generation_mode} · {lastMeta.model_name}
-              {lastMeta.refused ? ' · Out-of-scope Refusal Triggered' : ''}
-            </Text>
-            <Text style={styles.metaDisclaimer}>{lastMeta.disclaimer}</Text>
-          </View>
-        ) : null}
       </ScrollView>
 
       <View style={styles.composerBar}>
         <TextInput
           value={question}
           onChangeText={setQuestion}
-          placeholder={`Ask TY${taxYear} FBR ordinance question...`}
+          placeholder={`Ask a TY${taxYear} Pakistan tax question...`}
           placeholderTextColor={Colors.inkMuted}
           multiline
           maxLength={800}
@@ -364,7 +356,7 @@ export function CopilotScreen({
         <Pressable
           onPress={() => void handleSend()}
           disabled={sending || question.trim().length < 3}
-          accessibilityLabel="Send question to TaxPilot Copilot"
+          accessibilityLabel="Send question"
           style={({ pressed }) => [
             styles.sendBtn,
             (sending || question.trim().length < 3) && { opacity: 0.45 },
@@ -393,7 +385,6 @@ export function CopilotScreen({
           <View style={{ gap: Spacing.md }}>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
               <Badge label={`Section ${activeCitation.section_number}`} tone="emerald" />
-              <Badge label={`Relevance ${activeCitation.score.toFixed(3)}`} tone="slate" />
             </View>
             <View style={styles.excerptBox}>
               <Text style={styles.excerptText}>{activeCitation.excerpt}</Text>
@@ -527,6 +518,9 @@ const styles = StyleSheet.create({
   msgBold: {
     fontWeight: '700',
     color: Colors.inkPrimary,
+  },
+  msgItalic: {
+    fontStyle: 'italic',
   },
   msgCode: {
     fontFamily: Platform.OS === 'android' ? 'monospace' : 'Menlo',

@@ -14,7 +14,7 @@ import { CameraView, useCameraPermissions, type FlashMode } from 'expo-camera';
 import * as DocumentPicker from 'expo-document-picker';
 import { Feather } from '@expo/vector-icons';
 import { apiFetch, apiUploadFile, type StoredSession } from '../lib/api';
-import { DOC_TYPE_OPTIONS, formatShortDate } from '../lib/format';
+import { DOC_TYPE_OPTIONS, formatDocType, formatOcrStatus, formatShortDate } from '../lib/format';
 import { hapticSuccess, hapticTick, hapticWarning } from '../lib/haptics';
 import type { AppTab, DocumentOut, TaxYear } from '../lib/types';
 import { Colors, Radii, Spacing, Typography } from '../theme/tokens';
@@ -84,7 +84,7 @@ export function ScannerScreen({
         setDocs(res);
       } catch (err) {
         if (err instanceof Error && err.name === 'AbortError') return;
-        setError(err instanceof Error ? err.message : 'Unable to load Evidence Vault.');
+        setError(err instanceof Error ? err.message : 'Unable to load documents.');
       } finally {
         setVaultLoading(false);
       }
@@ -179,7 +179,7 @@ export function ScannerScreen({
       await loadVaultDocs();
     } catch (err) {
       await hapticWarning();
-      setError(err instanceof Error ? err.message : 'Upload or OCR extraction failed.');
+      setError(err instanceof Error ? err.message : 'Upload or processing failed.');
     } finally {
       setUploading(false);
     }
@@ -237,7 +237,7 @@ export function ScannerScreen({
           [
             ['camera', 'Camera Scan', 'camera'],
             ['file', 'Pick File', 'file-plus'],
-            ['vault', `Vault (${docs.length})`, 'shield'],
+            ['vault', `Documents (${docs.length})`, 'folder'],
           ] as Array<[ScannerMode, string, keyof typeof Feather.glyphMap]>
         ).map(([m, label, icon]) => {
           const active = mode === m;
@@ -267,13 +267,13 @@ export function ScannerScreen({
         <Card style={styles.resultCard}>
           <View style={styles.resultTop}>
             <View style={{ flex: 1, gap: 3 }}>
-              <Text style={Typography.eyebrow}>AES-256-GCM Encrypted · Live Synced</Text>
+              <Text style={Typography.eyebrow}>Saved to Documents</Text>
               <Text style={styles.resultTitle} numberOfLines={1}>
                 {resultDoc.original_filename}
               </Text>
             </View>
             <Badge
-              label={resultDoc.ocr_status}
+              label={formatOcrStatus(resultDoc.ocr_status)}
               tone={
                 resultDoc.ocr_status === 'VERIFIED'
                   ? 'emerald'
@@ -285,12 +285,11 @@ export function ScannerScreen({
           </View>
 
           <View style={styles.resultChips}>
-            <Badge label={resultDoc.doc_type} tone="slate" />
+            <Badge label={formatDocType(resultDoc.doc_type)} tone="slate" />
             <Badge
-              label={`TX Created: ${resultDoc.transactions_created}`}
+              label={`Entries Added: ${resultDoc.transactions_created}`}
               tone={resultDoc.transactions_created > 0 ? 'emerald' : 'neutral'}
             />
-            <Badge label={`SHA ${resultDoc.sha256_hash.slice(0, 8)}`} tone="neutral" />
           </View>
 
           <ConfidenceMeter
@@ -401,7 +400,7 @@ export function ScannerScreen({
                 style={{ flex: 1 }}
               />
               <Button
-                label={uploading ? 'Running Local OCR...' : 'Extract & Save to Vault'}
+                label={uploading ? 'Processing...' : 'Upload & Process'}
                 icon="upload-cloud"
                 loading={uploading}
                 onPress={() => void handleUploadStaged()}
@@ -462,7 +461,7 @@ export function ScannerScreen({
               />
               <View style={styles.camTopOverlay}>
                 <Badge
-                  label={cameraReady ? 'Sensor Ready · OCR Offline' : 'Initializing...'}
+                  label={cameraReady ? 'Camera Ready' : 'Initializing...'}
                   tone={cameraReady ? 'emerald' : 'neutral'}
                 />
                 <Pressable onPress={cycleFlash} style={styles.flashPill}>
@@ -501,8 +500,8 @@ export function ScannerScreen({
                 </View>
               </Pressable>
               <Button
-                label="Vault"
-                icon="shield"
+                label="Documents"
+                icon="folder"
                 variant="secondary"
                 compact
                 onPress={() => setMode('vault')}
@@ -515,7 +514,7 @@ export function ScannerScreen({
       {mode === 'file' ? (
         <Card style={{ gap: Spacing.md }}>
           <SectionHeader
-            eyebrow="RapidOCR + PyMuPDF Pipeline"
+            eyebrow="Upload Document"
             title="Select Receipt, PDF, e-PRC, or Bank CSV"
           />
 
@@ -530,7 +529,7 @@ export function ScannerScreen({
               {stagedFile ? 'Choose a Different Document' : 'Tap to Browse Android Storage'}
             </Text>
             <Text style={styles.dropSub}>
-              Supports PNG/JPG camera photos, native/scanned PDFs, and 12-bank PKR CSV statements
+              Supports PNG, JPG, PDF, and bank CSV files
             </Text>
           </Pressable>
 
@@ -560,7 +559,7 @@ export function ScannerScreen({
                   onPress={() => setStagedFile(null)}
                 />
                 <Button
-                  label={uploading ? 'Encrypting & Extracting...' : 'Upload & Run OCR'}
+                  label={uploading ? 'Processing...' : 'Upload File'}
                   icon="upload-cloud"
                   loading={uploading}
                   onPress={() => void handleUploadStaged()}
@@ -576,13 +575,13 @@ export function ScannerScreen({
         vaultLoading && docs.length === 0 ? (
           <Card style={styles.permCard}>
             <ActivityIndicator size="small" color={Colors.emerald} />
-            <Text style={styles.permSub}>Loading encrypted vault records...</Text>
+            <Text style={styles.permSub}>Loading documents...</Text>
           </Card>
         ) : docs.length === 0 ? (
           <EmptyState
-            icon="shield"
-            title="Evidence Vault is Empty"
-            subtitle={`No encrypted files uploaded for TY${taxYear} yet. Scan a receipt or pick a CSV statement.`}
+            icon="folder"
+            title="No Documents Yet"
+            subtitle={`No files uploaded for TY${taxYear} yet. Scan a document or pick a bank CSV statement.`}
           />
         ) : (
           docs.map((doc) => {
@@ -595,11 +594,11 @@ export function ScannerScreen({
                       {doc.original_filename}
                     </Text>
                     <Text style={styles.vaultDate}>
-                      {doc.doc_type} · {formatShortDate(doc.created_at)}
+                      {formatDocType(doc.doc_type)} · {formatShortDate(doc.created_at)}
                     </Text>
                   </View>
                   <Badge
-                    label={doc.ocr_status}
+                    label={formatOcrStatus(doc.ocr_status)}
                     tone={
                       doc.ocr_status === 'VERIFIED'
                         ? 'emerald'
@@ -612,7 +611,7 @@ export function ScannerScreen({
 
                 <ConfidenceMeter
                   value={doc.overall_confidence}
-                  label={`SHA ${doc.sha256_hash.slice(0, 10)}...`}
+                  label="Extraction Confidence"
                 />
 
                 {confirming ? (

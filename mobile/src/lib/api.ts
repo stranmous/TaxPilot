@@ -174,7 +174,7 @@ async function fetchWithTimeout(
     if (timedOut) {
       throw new ApiError(
         0,
-        `Request timed out after ${Math.round(timeoutMs / 1000)}s. Verify backend is reachable at ${url.split('/api/v1')[0]} and adb reverse tcp:8000 tcp:8000 is active.`,
+        `Request timed out after ${Math.round(timeoutMs / 1000)}s. Please check your internet or server connection.`,
         true,
       );
     }
@@ -186,7 +186,7 @@ async function fetchWithTimeout(
     const detail = err instanceof Error ? err.message : 'Network error';
     throw new ApiError(
       0,
-      `Unable to reach TaxPilot backend (${detail}). Check USB adb reverse or API endpoint settings.`,
+      `Unable to connect to the TaxPilot server (${detail}). Please check your connection or server settings.`,
       true,
     );
   } finally {
@@ -344,7 +344,7 @@ function sendMultipartXhr(
       reject(
         new ApiError(
           0,
-          `Unable to reach TaxPilot backend during upload. Check USB adb reverse or API endpoint settings.`,
+          `Unable to reach the TaxPilot server during upload. Please check your connection or server settings.`,
           true,
         ),
       );

@@ -142,7 +142,7 @@ export function AuthScreen({ onAuthenticated }: AuthScreenProps) {
             </View>
           </View>
           <Text style={styles.mastheadSub}>
-            Deterministic FBR tax computation, camera OCR WHT vault, Sec 147 reminders, and PII-redacted statutory Copilot.
+            Sign in to track your taxes, receipts, and FBR deadlines.
           </Text>
         </View>
 
@@ -246,24 +246,17 @@ export function AuthScreen({ onAuthenticated }: AuthScreenProps) {
           ) : null}
 
           <Button
-            label={mode === 'login' ? 'Sign In to Vault' : 'Create Taxpayer Account'}
+            label={mode === 'login' ? 'Sign In' : 'Create Account'}
             icon={mode === 'login' ? 'log-in' : 'user-plus'}
             loading={loading}
             onPress={() => void submitCredentials(email, password, mode === 'register')}
           />
-
-          <View style={styles.trustFoot}>
-            <Feather name="shield" size={13} color={Colors.emerald} />
-            <Text style={styles.trustFootText}>
-              JWT stored in Android Keystore via Expo SecureStore · Pure Decimal tax engine
-            </Text>
-          </View>
         </Card>
 
         <View style={{ gap: Spacing.sm }}>
           <View style={styles.demoHeader}>
-            <Text style={styles.demoEyebrow}>QUICK LAUNCH DEMO PERSONAS</Text>
-            <Badge label="TY26–TY27 Seeded" tone="emerald" />
+            <Text style={styles.demoEyebrow}>DEMO ACCOUNTS</Text>
+            <Badge label="Sample Profiles" tone="emerald" />
           </View>
           {DEMO_PERSONAS.map((persona) => (
             <Pressable
@@ -301,7 +294,7 @@ export function AuthScreen({ onAuthenticated }: AuthScreenProps) {
           >
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
               <Feather name="server" size={14} color={Colors.inkSecondary} />
-              <Text style={styles.endpointTitle}>Backend API Endpoint</Text>
+              <Text style={styles.endpointTitle}>Server Address</Text>
             </View>
             <Feather
               name={showEndpoint ? 'chevron-up' : 'chevron-down'}
@@ -322,7 +315,7 @@ export function AuthScreen({ onAuthenticated }: AuthScreenProps) {
               />
               <View style={{ flexDirection: 'row', gap: Spacing.sm }}>
                 <Button
-                  label="Test /health"
+                  label="Test Connection"
                   icon="activity"
                   variant="secondary"
                   compact
@@ -330,7 +323,7 @@ export function AuthScreen({ onAuthenticated }: AuthScreenProps) {
                   style={{ flex: 1 }}
                 />
                 <Button
-                  label="Default Localhost"
+                  label="Reset Default"
                   variant="ghost"
                   compact
                   onPress={() => {
@@ -343,11 +336,7 @@ export function AuthScreen({ onAuthenticated }: AuthScreenProps) {
               </View>
               {pingNote ? <Text style={styles.pingNote}>{pingNote}</Text> : null}
             </View>
-          ) : (
-            <Text style={styles.endpointPreview} numberOfLines={1}>
-              {apiUrl}
-            </Text>
-          )}
+          ) : null}
         </Card>
       </ScrollView>
     </KeyboardAvoidingView>

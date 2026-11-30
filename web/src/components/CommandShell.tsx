@@ -31,13 +31,13 @@ export const NAV_ITEMS: {
   shortDesc: string;
   Icon: typeof OverviewIcon;
 }[] = [
-  { id: "overview", label: "Overview & Forecast", shortDesc: "Tax ledger & slab headroom", Icon: OverviewIcon },
-  { id: "vault", label: "Vault & Ledger", shortDesc: "OCR docs & ML transactions", Icon: VaultIcon },
-  { id: "wealth", label: "§116 Wealth & Optimizer", shortDesc: "Anti-plug & what-if savings", Icon: ScaleIcon },
-  { id: "analytics", label: "Risk & ML Lab", shortDesc: "Z-scores, OOD matrix & RAG", Icon: FlaskIcon },
-  { id: "copilot", label: "Tax Copilot", shortDesc: "PII-redacted cited Q&A", Icon: CopilotIcon },
-  { id: "compliance", label: "Compliance Calendar", shortDesc: "Deadlines & SBP 9471 alerts", Icon: CalendarIcon },
-  { id: "exports", label: "IRIS Export & Audit", shortDesc: "PDF/ZIP pack & hash chain", Icon: ArchiveIcon },
+  { id: "overview", label: "Overview & Forecast", shortDesc: "Tax summary & forecast", Icon: OverviewIcon },
+  { id: "vault", label: "Documents & Ledger", shortDesc: "Receipts & transactions", Icon: VaultIcon },
+  { id: "wealth", label: "Wealth & Savings", shortDesc: "Sec 116 & tax savings", Icon: ScaleIcon },
+  { id: "analytics", label: "Audit Risk", shortDesc: "Risk score & flags", Icon: FlaskIcon },
+  { id: "copilot", label: "Tax Assistant", shortDesc: "FBR tax law Q&A", Icon: CopilotIcon },
+  { id: "compliance", label: "Deadlines", shortDesc: "Filing dates & alerts", Icon: CalendarIcon },
+  { id: "exports", label: "IRIS Exports", shortDesc: "Filing pack & history", Icon: ArchiveIcon },
 ];
 
 interface CommandShellProps {
@@ -100,7 +100,7 @@ export function CommandShell({
               </div>
               <div>
                 <p className="text-sm font-semibold tracking-tight text-[#111827]">TaxPilot</p>
-                <p className="text-[0.8125rem] text-[#6B7280]">Pakistan FBR Ledger</p>
+                <p className="text-[0.8125rem] text-[#6B7280]">Pakistan Tax Ledger</p>
               </div>
             </div>
           </div>
@@ -173,7 +173,7 @@ export function CommandShell({
               onClick={() => setSwitcherOpen(true)}
               className="flex-1 rounded-md border border-[#D1CFC7] bg-white px-2 py-1 text-[0.8125rem] font-medium text-[#111827] hover:bg-[#F2F0EA]"
             >
-              Switch Persona
+              Switch Account
             </button>
             <button
               type="button"
@@ -275,12 +275,12 @@ export function CommandShell({
         <div className="space-y-1">{renderSidebarContent(false)}</div>
       </ModalDialog>
 
-      {/* Quick Demo Persona Switcher Modal */}
+      {/* Account Switcher Modal */}
       <ModalDialog
         open={switcherOpen}
         onClose={() => setSwitcherOpen(false)}
-        title="Switch Taxpayer Persona"
-        subtitle="Signs into a seeded Pakistani taxpayer profile and resets active session view."
+        title="Switch Account"
+        subtitle="Choose an account to switch your active workspace."
       >
         <div className="space-y-2.5">
           {switchError ? (

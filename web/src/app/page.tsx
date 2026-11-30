@@ -110,6 +110,7 @@ export default function Home() {
           session={session}
           taxYear={taxYear}
           onSessionUpdate={handleSessionChange}
+          onProfileUpdated={setProfile}
         />
       ) : activeTab === "vault" ? (
         <VaultAndLedgerView

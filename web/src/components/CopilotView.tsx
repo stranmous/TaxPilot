@@ -13,7 +13,7 @@ import { ModalDialog } from "./ModalDialog";
 
 const STARTER_PROMPTS = [
   {
-    label: "Sec 154A PSEB Rate (TY2029)",
+    label: "Sec 154A PSEB Rate (0.25%)",
     question: "What tax rate applies to a PSEB-registered IT freelancer receiving Upwork remittances through Tax Year 2029?",
   },
   {
@@ -21,14 +21,78 @@ const STARTER_PROMPTS = [
     question: "How are YouTube AdSense, TikTok, and social media creator revenues withheld for resident vs non-resident creators under Finance Act 2026?",
   },
   {
-    label: "PII Redaction Gate Demo",
-    question: "My CNIC is 35202-9876543-1 and IBAN is PK36MEZN0002010104567890. What happens if I miss the September 30 filing deadline?",
+    label: "Late Filing & ATL Penalty",
+    question: "What happens if an individual misses the September 30 income tax return filing deadline?",
   },
   {
-    label: "Out-of-Scope Refusal Demo",
-    question: "Calculate 18% GST and SRB provincial sales tax input adjustment for a Private Limited company.",
+    label: "Sec 63 Pension Tax Credit",
+    question: "How does the Section 63 Voluntary Pension Scheme (VPS) tax credit work for individuals?",
   },
 ];
+
+function renderInlineMarkdown(text: string): React.ReactNode[] {
+  const tokens = text.split(/(\*\*(?:[^*]|\*(?!\*))+\*\*|\*(?:[^*]|\*\*[^*]+\*\*)+\*|`[^`]+`)/g);
+  return tokens.map((tok, i) => {
+    if (tok.startsWith("**") && tok.endsWith("**") && tok.length > 4) {
+      return (
+        <strong key={i} className="font-semibold text-[#111827]">
+          {renderInlineMarkdown(tok.slice(2, -2))}
+        </strong>
+      );
+    }
+    if (tok.startsWith("*") && tok.endsWith("*") && tok.length > 2) {
+      return (
+        <em key={i} className="italic">
+          {renderInlineMarkdown(tok.slice(1, -1))}
+        </em>
+      );
+    }
+    if (tok.startsWith("`") && tok.endsWith("`") && tok.length > 2) {
+      return (
+        <code key={i} className="rounded bg-[#E6E4DD]/70 px-1 py-0.5 font-mono text-[0.9em]">
+          {tok.slice(1, -1)}
+        </code>
+      );
+    }
+    return tok;
+  });
+}
+
+function FormattedCopilotContent({ content }: { content: string }) {
+  const lines = content.split(/\r?\n/);
+  const nodes: React.ReactNode[] = [];
+  let listItems: string[] = [];
+
+  const flushList = (keyBase: number) => {
+    if (listItems.length === 0) return;
+    nodes.push(
+      <ul key={`ul-${keyBase}`} className="list-disc space-y-1 pl-5 leading-relaxed text-[#111827]">
+        {listItems.map((item, j) => (
+          <li key={j}>{renderInlineMarkdown(item)}</li>
+        ))}
+      </ul>,
+    );
+    listItems = [];
+  };
+
+  lines.forEach((rawLine, idx) => {
+    const bulletMatch = rawLine.match(/^\s*[-*]\s+(.+)$/);
+    if (bulletMatch) {
+      listItems.push(bulletMatch[1]);
+      return;
+    }
+    flushList(idx);
+    if (!rawLine.trim()) return;
+    nodes.push(
+      <p key={`p-${idx}`} className="leading-relaxed text-[#111827]">
+        {renderInlineMarkdown(rawLine)}
+      </p>,
+    );
+  });
+  flushList(lines.length);
+
+  return <div className="space-y-1.5">{nodes}</div>;
+}
 
 interface Props {
   session: StoredSession;
@@ -40,7 +104,6 @@ export function CopilotView({ session, taxYear, onSessionUpdate }: Props) {
   const [sessions, setSessions] = useState<CopilotSessionOut[]>([]);
   const [activeSessionId, setActiveSessionId] = useState<string | null>(null);
   const [messages, setMessages] = useState<CopilotMessageOut[]>([]);
-  const [lastAskMeta, setLastAskMeta] = useState<CopilotAskResponse | null>(null);
   const [question, setQuestion] = useState("");
   const [sending, setSending] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -91,7 +154,7 @@ export function CopilotView({ session, taxYear, onSessionUpdate }: Props) {
       })
       .catch((err) => {
         if (cancelled || (err instanceof DOMException && err.name === "AbortError")) return;
-        setError(err instanceof Error ? err.message : "Failed to load copilot sessions.");
+        setError(err instanceof Error ? err.message : "Failed to load conversations.");
       })
       .finally(() => {
         if (!cancelled) setLoading(false);
@@ -104,7 +167,6 @@ export function CopilotView({ session, taxYear, onSessionUpdate }: Props) {
 
   const handleSelectSession = async (sid: string) => {
     setActiveSessionId(sid);
-    setLastAskMeta(null);
     setError(null);
     try {
       await loadMessages(sid);
@@ -133,11 +195,10 @@ export function CopilotView({ session, taxYear, onSessionUpdate }: Props) {
       });
       setQuestion("");
       setActiveSessionId(resp.session_id);
-      setLastAskMeta(resp);
       await loadSessions();
       await loadMessages(resp.session_id);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Copilot request failed.");
+      setError(err instanceof Error ? err.message : "Assistant request failed.");
     } finally {
       setSending(false);
     }
@@ -149,15 +210,14 @@ export function CopilotView({ session, taxYear, onSessionUpdate }: Props) {
       <aside className="min-w-0 rounded-xl border border-[#E6E4DD] bg-white p-4 lg:col-span-4">
         <div className="flex items-center justify-between border-b border-[#E6E4DD] pb-3">
           <div>
-            <h2 className="text-sm font-semibold text-[#111827]">Grounded Sessions</h2>
-            <p className="text-[0.8125rem] text-[#6B7280]">Titles scrubbed of PII before storage</p>
+            <h2 className="text-sm font-semibold text-[#111827]">Conversations</h2>
+            <p className="text-[0.8125rem] text-[#6B7280]">Saved tax discussions</p>
           </div>
           <button
             type="button"
             onClick={() => {
               setActiveSessionId(null);
               setMessages([]);
-              setLastAskMeta(null);
             }}
             className="rounded-md bg-[#0B5D45] px-2.5 py-1 text-xs font-semibold text-white hover:bg-[#094A37]"
           >
@@ -197,15 +257,12 @@ export function CopilotView({ session, taxYear, onSessionUpdate }: Props) {
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E6E4DD] pb-3">
           <div>
             <h2 className="text-base font-semibold text-[#111827]">
-              Grounded Legal Tax Copilot (ITO 2001 &amp; Finance Act 2026)
+              Tax Assistant
             </h2>
             <p className="text-xs text-[#6B7280]">
-              Hybrid BM25 + fastembed RRF retrieval · Mandatory fail-closed PII redaction · Zero LLM Tax Math
+              Ask questions about Pakistan income tax rules and FBR regulations.
             </p>
           </div>
-          <span className="rounded border border-[#D1CFC7] bg-[#F8F7F4] px-2 py-0.5 font-mono text-[0.8125rem] text-[#374151]">
-            189 chunks / 51 sections
-          </span>
         </div>
 
         {/* Starter Prompts */}
@@ -228,22 +285,6 @@ export function CopilotView({ session, taxYear, onSessionUpdate }: Props) {
           </div>
         ) : null}
 
-        {lastAskMeta ? (
-          <div className="mt-3 flex flex-wrap items-center gap-2 rounded-lg border border-[#E6E4DD] bg-[#F8F7F4] px-3 py-2 text-[0.8125rem]">
-            <span className="font-semibold text-[#0B5D45]">
-              PII Redaction Gate: {lastAskMeta.pii_redactions_count} item(s) scrubbed
-            </span>
-            {lastAskMeta.pii_redacted_types.length > 0 ? (
-              <span className="font-mono text-[#4B5563]">
-                [{lastAskMeta.pii_redacted_types.join(", ")}]
-              </span>
-            ) : null}
-            <span className="font-mono text-[#6B7280] sm:ml-auto">
-              {lastAskMeta.generation_mode} · {lastAskMeta.model_name}
-            </span>
-          </div>
-        ) : null}
-
         {/* Messages Thread */}
         <div className="mt-4 min-h-[280px] flex-1 space-y-3 overflow-y-auto rounded-xl border border-[#E6E4DD] bg-[#F8F7F4] p-3 sm:p-4">
           {messages.length === 0 ? (
@@ -261,24 +302,25 @@ export function CopilotView({ session, taxYear, onSessionUpdate }: Props) {
                 }`}
               >
                 <div className="flex flex-wrap items-center justify-between gap-2 pb-1 text-[0.75rem] font-semibold uppercase tracking-wide text-[#6B7280]">
-                  <span>{msg.role === "USER" ? "Taxpayer (Redacted)" : "TaxPilot Copilot"}</span>
+                  <span>{msg.role === "USER" ? "You" : "Tax Assistant"}</span>
                   {msg.pii_redactions_count > 0 ? (
-                    <span className="rounded bg-amber-100 px-1.5 py-0.5 font-mono text-amber-900">
-                      {msg.pii_redactions_count} PII scrubbed
+                    <span className="rounded bg-amber-100 px-1.5 py-0.5 text-amber-900">
+                      Personal info protected
                     </span>
                   ) : null}
                 </div>
-                <p className="whitespace-pre-wrap leading-relaxed text-[#111827]">{msg.content}</p>
+                <FormattedCopilotContent content={msg.content} />
                 {msg.citations && msg.citations.length > 0 ? (
                   <div className="mt-2.5 flex flex-wrap gap-1.5 border-t border-[#E6E4DD] pt-2">
                     {msg.citations.map((cit) => (
                       <button
                         key={cit.chunk_id}
                         type="button"
+                        title={`${cit.citation_tag} — ${cit.title}`}
                         onClick={() => setActiveCitation(cit)}
                         className="max-w-full truncate rounded-md border border-blue-200 bg-[#EFF6FF] px-2 py-0.5 text-left font-mono text-[0.8125rem] font-medium text-[#1D4ED8] hover:bg-blue-100"
                       >
-                        {cit.citation_tag} {cit.title.slice(0, 28)}
+                        {cit.citation_tag} {cit.title.length > 28 ? `${cit.title.slice(0, 27)}…` : cit.title}
                       </button>
                     ))}
                   </div>
@@ -296,7 +338,6 @@ export function CopilotView({ session, taxYear, onSessionUpdate }: Props) {
           <input
             id="copilot-q"
             type="text"
-            required
             maxLength={2000}
             value={question}
             onChange={(e) => setQuestion(e.target.value)}
@@ -308,7 +349,7 @@ export function CopilotView({ session, taxYear, onSessionUpdate }: Props) {
             disabled={sending || !question.trim()}
             className="shrink-0 rounded-lg bg-[#0B5D45] px-5 py-2 text-xs font-semibold text-white hover:bg-[#094A37] disabled:opacity-60"
           >
-            {sending ? "Scrubbing PII & Retrieving..." : "Ask Copilot"}
+            {sending ? "Thinking..." : "Send"}
           </button>
         </form>
       </section>
@@ -320,7 +361,7 @@ export function CopilotView({ session, taxYear, onSessionUpdate }: Props) {
         title={activeCitation ? `${activeCitation.citation_tag} — ${activeCitation.title}` : "Citation"}
         subtitle={
           activeCitation
-            ? `Source: ${activeCitation.source_doc} · Section: ${activeCitation.section_number} · RRF Score: ${activeCitation.score}`
+            ? `Source: ${activeCitation.source_doc} · Section: ${activeCitation.section_number}`
             : undefined
         }
       >

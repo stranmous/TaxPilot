@@ -1,3 +1,8 @@
+import os
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+from threading import Thread
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -15,7 +20,15 @@ from app.api.v1 import (
     transactions,
     wealth,
 )
+from app.copilot.retriever import warm_retriever_cache
 from app.core.config import get_settings
+
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
+    if "PYTEST_CURRENT_TEST" not in os.environ and os.environ.get("TAXPILOT_SKIP_RAG_WARMUP") != "1":
+        Thread(target=warm_retriever_cache, name="taxpilot-rag-warmup", daemon=True).start()
+    yield
 
 
 def create_app() -> FastAPI:
@@ -27,6 +40,7 @@ def create_app() -> FastAPI:
             "TaxPilot Pakistan Tax Intelligence & Compliance Platform API. "
             "All FBR tax calculations use deterministic Decimal statutory engines (zero LLM tax math)."
         ),
+        lifespan=lifespan,
     )
 
     app.add_middleware(

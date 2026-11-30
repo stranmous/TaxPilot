@@ -3,7 +3,7 @@ from pydantic import BaseModel
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.db.models import TaxComputation, User
+from app.db.models import TaxComputation, TaxProfile, User
 from app.db.session import get_db
 from app.exports.packager import assemble_tax_input
 from app.security.audit_chain import append_audit_event
@@ -49,6 +49,19 @@ def calculate_tax_endpoint(
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
 
     if persist:
+        profile = db.execute(
+            select(TaxProfile).where(
+                TaxProfile.user_id == current_user.id,
+                TaxProfile.tax_year == payload.tax_year,
+            )
+        ).scalar_one_or_none()
+        if profile is not None:
+            profile.is_atl_filer = payload.is_atl_filer
+            profile.is_pseb_registered = payload.is_pseb_registered
+            profile.opt_out_154a_ftr = payload.opt_out_154a_ftr
+            profile.is_resident = payload.is_resident
+            profile.sales_tax_compliant_flag = payload.sales_tax_compliant_flag
+
         record = TaxComputation(
             user_id=current_user.id,
             tax_year=payload.tax_year,

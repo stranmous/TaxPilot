@@ -12,6 +12,7 @@ import { Feather } from '@expo/vector-icons';
 import { apiFetch, type StoredSession } from '../lib/api';
 import {
   SEGMENT_LABELS,
+  formatClassification,
   formatCompactPkr,
   formatPct,
   formatPkr,
@@ -166,7 +167,7 @@ export function StatusScreen({
     return (
       <View style={styles.centerState}>
         <ActivityIndicator size="large" color={Colors.emerald} />
-        <Text style={styles.loadingText}>Loading TY{taxYear} statutory ledger...</Text>
+        <Text style={styles.loadingText}>Loading TY{taxYear} summary...</Text>
       </View>
     );
   }
@@ -218,7 +219,7 @@ export function StatusScreen({
                   TY{res.tax_year} · {res.finance_act}
                 </Text>
                 <Text style={styles.heroSegment}>
-                  {profile ? SEGMENT_LABELS[profile.taxpayer_segment] : res.taxpayer_classification}
+                  {profile ? SEGMENT_LABELS[profile.taxpayer_segment] : formatClassification(res.taxpayer_classification)}
                 </Text>
               </View>
               <Badge
@@ -235,7 +236,6 @@ export function StatusScreen({
                   label={`Eff. Rate ${formatPct(res.effective_tax_rate_percent, 2)}`}
                   tone="emerald"
                 />
-                <Badge label={`Rule ${res.rule_version}`} tone="neutral" />
               </View>
             </View>
 
@@ -302,7 +302,7 @@ export function StatusScreen({
             {forecast ? (
               <View style={styles.reserveBox}>
                 <View style={{ flex: 1 }}>
-                  <Text style={styles.reserveLabel}>Monthly Reserve Target (Conformal P50)</Text>
+                  <Text style={styles.reserveLabel}>Monthly Reserve Target (Expected)</Text>
                   <Text style={styles.reserveValue}>
                     {formatPkr(forecast.recommended_monthly_reserve_pkr)} / mo
                   </Text>
@@ -315,9 +315,9 @@ export function StatusScreen({
           {forecast ? (
             <Card style={{ gap: Spacing.md }}>
               <SectionHeader
-                eyebrow="Split-Conformal Projection"
+                eyebrow="Projected Tax Range"
                 title="Year-End Tax Interval (P10 – P90)"
-                right={<Badge label="Conformal Ridge v1" tone="neutral" />}
+                right={<Badge label="Annual Estimate" tone="neutral" />}
               />
 
               <View style={styles.whiskerTrack}>
@@ -431,9 +431,9 @@ export function StatusScreen({
               style={styles.traceToggle}
             >
               <View>
-                <Text style={Typography.eyebrow}>Zero-LLM Auditability</Text>
+                <Text style={Typography.eyebrow}>Calculation Summary</Text>
                 <Text style={Typography.sectionTitle}>
-                  Deterministic Trace ({res.trace.length} Steps)
+                  Breakdown ({res.trace.length} Steps)
                 </Text>
               </View>
               <Feather

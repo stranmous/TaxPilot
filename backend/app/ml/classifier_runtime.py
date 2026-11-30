@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import re
 from functools import lru_cache
 from pathlib import Path
 from typing import Any, Literal
@@ -9,6 +10,17 @@ import pandas as pd
 from pydantic import BaseModel, Field, field_validator
 
 _ARTIFACTS_DIR = Path(__file__).resolve().parent / "artifacts"
+
+# Prevents known supermarkets/groceries/household malls from being misclassified as ATM cash withdrawals (Sec 231AB)
+_RETAIL_LIVING_GUARD_RE = re.compile(
+    r"\b(CARREFOUR|IMTIAZ|AL[- ]?FATAH|METRO\s+CASH|NAHEED|SAFA\s+GOLD|HYPERMARKET|"
+    r"SUPERMARKET|GROCER(?:Y|IES)|FAMILY\s+LIVING|HOUSEHOLD\s+EXPENSE|FOODPANDA|POS\s+PURCHASE)\b",
+    re.I,
+)
+_CASH_WDL_EXPLICIT_RE = re.compile(
+    r"\b(ATM|CASH\s+WITHDRAWAL|CASH\s+WDL|231AB|SELF\s+COUNTER|CHEQUE\s+CASH)\b",
+    re.I,
+)
 
 CATEGORY_TO_TAX_SECTION: dict[str, str] = {
     "SALARY": "149",
@@ -82,7 +94,8 @@ def classify_transactions(items: list[TxClassifyInput], review_threshold: float 
     probs = pipe.predict_proba(df)
 
     results: list[TxClassifyResult] = []
-    for row_probs in probs:
+    living_idx = pipe_classes.index("PERSONAL_LIVING_EXPENSE") if "PERSONAL_LIVING_EXPENSE" in pipe_classes else None
+    for it, row_probs in zip(items, probs, strict=True):
         order = row_probs.argsort()[::-1]
         best_idx = int(order[0])
         best_cat = pipe_classes[best_idx]
@@ -91,6 +104,22 @@ def classify_transactions(items: list[TxClassifyInput], review_threshold: float 
             TopPrediction(category=pipe_classes[int(i)], probability=round(float(row_probs[int(i)]), 4))
             for i in order[:3]
         ]
+        if (
+            living_idx is not None
+            and it.direction.upper() == "DEBIT"
+            and best_cat == "CASH_WITHDRAWAL_231AB"
+            and _RETAIL_LIVING_GUARD_RE.search(it.raw_narration)
+            and not _CASH_WDL_EXPLICIT_RE.search(it.raw_narration)
+        ):
+            best_cat = "PERSONAL_LIVING_EXPENSE"
+            best_conf = min(0.99, round(max(float(row_probs[living_idx]), 0.88), 4))
+            rem = [
+                TopPrediction(category=pipe_classes[int(i)], probability=round(float(row_probs[int(i)]), 4))
+                for i in order
+                if pipe_classes[int(i)] != "PERSONAL_LIVING_EXPENSE"
+            ][:2]
+            top_3 = [TopPrediction(category="PERSONAL_LIVING_EXPENSE", probability=best_conf), *rem]
+
         results.append(
             TxClassifyResult(
                 predicted_category=best_cat,

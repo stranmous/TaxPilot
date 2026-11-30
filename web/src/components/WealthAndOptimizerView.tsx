@@ -45,6 +45,7 @@ export function WealthAndOptimizerView({ session, taxYear, onSessionUpdate }: Pr
   const [simulating, setSimulating] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [banner, setBanner] = useState<string | null>(null);
+  const [bannerTone, setBannerTone] = useState<"success" | "warning">("success");
 
   useEffect(() => {
     const controller = new AbortController();
@@ -111,7 +112,13 @@ export function WealthAndOptimizerView({ session, taxYear, onSessionUpdate }: Pr
         body: { ...wealthIn, tax_year: taxYear },
       });
       setWealthRes(updated);
-      setBanner(`Sec 116 reconciliation updated: ${updated.reconciliation_status}`);
+      const ok = updated.reconciliation_status === "RECONCILED" && !updated.expense_underdeclaration_flag;
+      setBannerTone(ok ? "success" : "warning");
+      setBanner(
+        ok
+          ? "Section 116 wealth statement reconciled."
+          : `Unreconciled wealth gap: ${formatPkr(updated.unreconciled_amount_pkr, 2)}`,
+      );
     } catch (err) {
       setError(err instanceof Error ? err.message : "Wealth reconciliation failed.");
     } finally {
@@ -190,13 +197,17 @@ export function WealthAndOptimizerView({ session, taxYear, onSessionUpdate }: Pr
     atl_filer_status: "ATL Shield",
   };
   const simChartData =
-    simRes?.scenarios
-      .filter((s) => s.applicable)
-      .map((s) => ({
+    simRes?.scenarios.map((s) => {
+      const raw = s.applicable ? toNum(s.net_cash_benefit_pkr) : 0;
+      const scaled = raw === 0 ? 0 : Math.sign(raw) * Math.sqrt(Math.abs(raw));
+      return {
         name: shortScenarioLabels[s.scenario_id] ?? s.title.slice(0, 14),
         fullLabel: s.title,
-        savings: toNum(s.net_cash_benefit_pkr),
-      })) ?? [];
+        savings: raw,
+        scaled,
+        applicable: s.applicable,
+      };
+    }) ?? [];
 
   return (
     <div className="min-w-0 space-y-6">
@@ -206,7 +217,14 @@ export function WealthAndOptimizerView({ session, taxYear, onSessionUpdate }: Pr
         </div>
       ) : null}
       {banner ? (
-        <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-medium text-emerald-900">
+        <div
+          role={bannerTone === "warning" ? "alert" : "status"}
+          className={`rounded-xl border px-4 py-3 text-xs font-medium ${
+            bannerTone === "warning"
+              ? "border-amber-300 bg-amber-50 text-amber-950"
+              : "border-emerald-200 bg-emerald-50 text-emerald-900"
+          }`}
+        >
           {banner}
         </div>
       ) : null}
@@ -216,10 +234,10 @@ export function WealthAndOptimizerView({ session, taxYear, onSessionUpdate }: Pr
         <div className="flex flex-col gap-3 border-b border-[#E6E4DD] pb-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h2 className="text-base font-semibold text-[#111827]">
-              Section 116 Wealth Statement &amp; Anti-Plug Reconciliation Solver (TY{taxYear})
+              Section 116 Wealth Statement (TY{taxYear})
             </h2>
             <p className="text-xs text-[#6B7280]">
-              Opening Net Wealth + Inflows (7049) − Outflows − Tax Paid == Closing Net Wealth (7090)
+              Opening Net Wealth + Inflows (7049) − Outflows − Tax Paid = Closing Net Wealth (7090)
             </p>
           </div>
           <span
@@ -229,7 +247,7 @@ export function WealthAndOptimizerView({ session, taxYear, onSessionUpdate }: Pr
                 : "border-red-200 bg-red-50 text-red-800"
             }`}
           >
-            {wealthRes.reconciliation_status} · Gap {formatPkr(wealthRes.unreconciled_amount_pkr, 2)}
+            {isReconciled ? "Reconciled" : "Unreconciled"} · Gap {formatPkr(wealthRes.unreconciled_amount_pkr, 2)}
           </span>
         </div>
 
@@ -358,17 +376,17 @@ export function WealthAndOptimizerView({ session, taxYear, onSessionUpdate }: Pr
               disabled={reconciling}
               className="rounded-lg bg-[#0B5D45] px-4 py-2 text-xs font-semibold text-white hover:bg-[#094A37] disabled:opacity-60"
             >
-              {reconciling ? "Reconciling..." : "Run Anti-Plug Solver & Persist"}
+              {reconciling ? "Reconciling..." : "Save & Reconcile"}
             </button>
           </form>
 
           {/* Bank-Inferred Expense Floor Chart */}
           <div className="min-w-0 rounded-xl border border-[#E6E4DD] bg-[#F8F7F4] p-4 lg:col-span-5">
             <h3 className="text-xs font-semibold text-[#111827]">
-              Anti-Plug Verification: Declared 7089 vs Bank Outflow Floor
+              Declared Expenses vs Bank Outflows
             </h3>
             <p className="mt-0.5 text-[0.8125rem] text-[#6B7280]">
-              Flags if declared living expenses fall below 85% of observed bank living/utility/telecom debits.
+              Checks if declared personal expenses match at least 85% of bank living debits.
             </p>
             <div className="mt-3 h-[215px] w-full min-w-0">
               <ResponsiveContainer width="100%" height="100%">
@@ -400,7 +418,7 @@ export function WealthAndOptimizerView({ session, taxYear, onSessionUpdate }: Pr
         <div className="flex flex-col gap-3 border-b border-[#E6E4DD] pb-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h2 className="text-base font-semibold text-[#111827]">
-              6-Scenario Deterministic What-If Tax Optimizer (TY{taxYear})
+              Tax Savings Scenarios (TY{taxYear})
             </h2>
             <p className="text-xs text-[#6B7280]">
               Models PSEB registration, §154A(3) opt-out, unclaimed WHT recovery, §63 VPS, §61 donations &amp; ATL restoration.
@@ -480,7 +498,7 @@ export function WealthAndOptimizerView({ session, taxYear, onSessionUpdate }: Pr
               disabled={simulating}
               className="w-full rounded-lg bg-[#0B5D45] px-3 py-2 text-xs font-semibold text-white hover:bg-[#094A37] disabled:opacity-60"
             >
-              {simulating ? "Simulating..." : "Run 6 Scenarios"}
+              {simulating ? "Calculating..." : "Calculate Savings"}
             </button>
           </div>
         </form>
@@ -488,29 +506,68 @@ export function WealthAndOptimizerView({ session, taxYear, onSessionUpdate }: Pr
         {simRes ? (
           <div className="mt-5 space-y-4">
             {simChartData.length > 0 ? (
-              <div className="h-[245px] w-full min-w-0 rounded-xl border border-[#E6E4DD] bg-[#F8F7F4] p-3">
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={simChartData} margin={{ top: 16, right: 16, left: 8, bottom: 16 }}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#E6E4DD" />
-                    <XAxis
-                      dataKey="name"
-                      interval={0}
-                      angle={-15}
-                      textAnchor="end"
-                      height={54}
-                      tick={{ fontSize: 12, fill: "#4B5563" }}
-                    />
-                    <YAxis tickFormatter={(v) => formatCompactPkr(v)} tick={{ fontSize: 12, fill: "#4B5563" }} width={88} />
-                    <Tooltip
-                      labelFormatter={(label, payload) => {
-                        const entry = payload?.[0]?.payload as { fullLabel?: string } | undefined;
-                        return entry?.fullLabel ?? String(label);
-                      }}
-                      formatter={(val) => [formatPkr(Number(val)), "Net Cash Benefit"]}
-                    />
-                    <Bar dataKey="savings" fill="#0B5D45" radius={[6, 6, 0, 0]} isAnimationActive={false} />
-                  </BarChart>
-                </ResponsiveContainer>
+              <div className="rounded-xl border border-[#E6E4DD] bg-[#F8F7F4] p-3">
+                <div className="mb-1 flex flex-wrap items-center justify-between gap-2 px-1">
+                  <p className="text-[0.8125rem] font-medium text-[#4B5563]">
+                    Estimated Net Impact by Scenario
+                  </p>
+                  <div className="flex items-center gap-3 text-[0.75rem] text-[#6B7280]">
+                    <span className="inline-flex items-center gap-1">
+                      <span className="inline-block h-2.5 w-2.5 rounded-xs bg-[#0B5D45]" /> Savings
+                    </span>
+                    <span className="inline-flex items-center gap-1">
+                      <span className="inline-block h-2.5 w-2.5 rounded-xs bg-[#B91C1C]" /> Extra Tax
+                    </span>
+                    <span className="inline-flex items-center gap-1">
+                      <span className="inline-block h-2.5 w-2.5 rounded-xs bg-[#9CA3AF]" /> N/A
+                    </span>
+                  </div>
+                </div>
+                <div className="h-[245px] w-full min-w-0">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart data={simChartData} margin={{ top: 16, right: 16, left: 8, bottom: 16 }}>
+                      <CartesianGrid strokeDasharray="3 3" stroke="#E6E4DD" />
+                      <XAxis
+                        dataKey="name"
+                        interval={0}
+                        angle={-15}
+                        textAnchor="end"
+                        height={54}
+                        tick={{ fontSize: 12, fill: "#4B5563" }}
+                      />
+                      <YAxis
+                        tickFormatter={(v) => {
+                          const n = Number(v);
+                          const unscaled = Math.sign(n) * n * n;
+                          return formatCompactPkr(unscaled);
+                        }}
+                        tick={{ fontSize: 12, fill: "#4B5563" }}
+                        width={88}
+                      />
+                      <Tooltip
+                        labelFormatter={(label, payload) => {
+                          const entry = payload?.[0]?.payload as { fullLabel?: string } | undefined;
+                          return entry?.fullLabel ?? String(label);
+                        }}
+                        formatter={(_val, _name, item) => {
+                          const entry = item?.payload as { savings?: number; applicable?: boolean } | undefined;
+                          if (entry && !entry.applicable) {
+                            return ["Not applicable to profile", "Net Cash Benefit"];
+                          }
+                          return [formatPkr(entry?.savings ?? 0), "Net Cash Benefit"];
+                        }}
+                      />
+                      <Bar dataKey="scaled" radius={[6, 6, 6, 6]} isAnimationActive={false}>
+                        {simChartData.map((d) => (
+                          <Cell
+                            key={d.name}
+                            fill={!d.applicable || d.savings === 0 ? "#9CA3AF" : d.savings > 0 ? "#0B5D45" : "#B91C1C"}
+                          />
+                        ))}
+                      </Bar>
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
               </div>
             ) : null}
 

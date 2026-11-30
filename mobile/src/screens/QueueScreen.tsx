@@ -14,8 +14,10 @@ import { apiFetch, type StoredSession } from '../lib/api';
 import {
   TAX_CATEGORIES,
   formatCompactPkr,
+  formatOcrStatus,
   formatPkr,
   formatShortDate,
+  formatTaxSection,
   getCategoryLabel,
   toNum,
 } from '../lib/format';
@@ -196,7 +198,7 @@ export function QueueScreen({
     return (
       <View style={styles.centerState}>
         <ActivityIndicator size="large" color={Colors.emerald} />
-        <Text style={styles.loadingText}>Loading ML transaction queue...</Text>
+        <Text style={styles.loadingText}>Loading transactions...</Text>
       </View>
     );
   }
@@ -303,7 +305,7 @@ export function QueueScreen({
             title="No matching transactions"
             subtitle={
               filter === 'review'
-                ? 'All ML transaction classifications have been reviewed for this tax year.'
+                ? 'All transactions have been reviewed for this tax year.'
                 : 'Try clearing filters or scan a bank CSV or WHT receipt.'
             }
             action={
@@ -359,7 +361,7 @@ export function QueueScreen({
                     tone={confirmed ? 'emerald' : tx.needs_review ? 'amber' : 'slate'}
                     icon={confirmed ? 'check' : undefined}
                   />
-                  <Badge label={`Sec ${tx.tax_section || 'NONE'}`} tone="neutral" />
+                  <Badge label={formatTaxSection(tx.tax_section)} tone="neutral" />
                   {toNum(tx.wht_amount_pkr) > 0 ? (
                     <Badge label={`WHT ${formatCompactPkr(tx.wht_amount_pkr)}`} tone="emerald" />
                   ) : null}
@@ -377,7 +379,7 @@ export function QueueScreen({
 
                 <ConfidenceMeter
                   value={tx.prediction_confidence}
-                  label={confirmed ? 'Taxpayer Confirmed' : 'ML Classifier Confidence'}
+                  label={confirmed ? 'Taxpayer Confirmed' : 'Category Confidence'}
                 />
 
                 <View style={styles.txActionsRow}>
@@ -410,7 +412,7 @@ export function QueueScreen({
       <SheetModal
         visible={editingTx !== null}
         onClose={() => setEditingTx(null)}
-        eyebrow="1-Tap Statutory Reclassification"
+        eyebrow="Edit Category"
         title={editingTx ? formatPkr(editingTx.amount_pkr) : 'Edit Transaction'}
       >
         {editingTx ? (
@@ -465,7 +467,7 @@ export function QueueScreen({
                           {doc.original_filename}
                         </Text>
                         <Text style={styles.prcSub}>
-                          {doc.ocr_status} · Confidence {Math.round((doc.overall_confidence ?? 0) * 100)}%
+                          {formatOcrStatus(doc.ocr_status)} · Confidence {Math.round((doc.overall_confidence ?? 0) * 100)}%
                         </Text>
                       </View>
                     </Pressable>

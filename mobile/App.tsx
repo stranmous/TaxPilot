@@ -29,10 +29,10 @@ import { CopilotScreen } from './src/screens/CopilotScreen';
 
 const TAB_TITLES: Record<AppTab, string> = {
   status: 'Tax Status',
-  queue: 'TX Queue',
-  scan: 'OCR Scanner',
-  alerts: 'Compliance',
-  copilot: 'Tax Copilot',
+  queue: 'Transactions',
+  scan: 'Scanner',
+  alerts: 'Deadlines',
+  copilot: 'Assistant',
 };
 
 function TaxPilotShell() {
@@ -103,7 +103,7 @@ function TaxPilotShell() {
     return (
       <View style={styles.bootWrap}>
         <ActivityIndicator size="large" color={Colors.emerald} />
-        <Text style={styles.bootText}>Unlocking encrypted session...</Text>
+        <Text style={styles.bootText}>Loading...</Text>
         <StatusBar style="dark" />
       </View>
     );
@@ -129,7 +129,7 @@ function TaxPilotShell() {
       <StatusBar style="dark" />
       <TopBar
         title={TAB_TITLES[activeTab]}
-        subtitle={`${session.user.full_name} · Switch / Settings`}
+        subtitle={`${session.user.full_name} · Switch Account`}
         userName={session.user.full_name}
         taxYear={taxYear}
         onChangeTaxYear={setTaxYear}

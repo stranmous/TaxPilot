@@ -284,11 +284,11 @@ def calculate_tax(inp: TaxComputationInput) -> TaxComputationResult:
             step_id="S1_154A",
             label="Section 154A Export of Services Routing",
             statutory_ref="Sec 154A & First Sched. Pt III Div IVA",
-            formula=f"IT FX {q2(inp.exports_it_fx_pkr)} @ {it_154a_rate*100}% + Other FX {q2(inp.exports_other_fx_pkr)} @ {other_154a_rate*100}%",
+            formula=f"IT exports Rs {q2(inp.exports_it_fx_pkr):,.2f} × {it_154a_rate*100:.2f}% + Other exports Rs {q2(inp.exports_other_fx_pkr):,.2f} × {other_154a_rate*100:.2f}%",
             amount_pkr=q2(ftr_154a_tax),
             notes=(
-                f"FTR income={q2(ftr_154a_income)}, Normal-routed net={normal_154a_net}, "
-                f"WHT deducted={actual_154a_wht}"
+                f"Final tax income: Rs {q2(ftr_154a_income):,.2f} · Normal regime net: Rs {normal_154a_net:,.2f} · "
+                f"WHT deducted: Rs {actual_154a_wht:,.2f}"
             ),
         )
     )
@@ -330,9 +330,9 @@ def calculate_tax(inp: TaxComputationInput) -> TaxComputationResult:
             step_id="S2_154B",
             label="Section 154B Creator Income Routing",
             statutory_ref="Sec 154B(3) & First Sched. Pt III Div IIIAB",
-            formula=f"Gross {q2(inp.creator_income_154b_gross_pkr)} @ {rate_154b*100}% ({regime_154b_note})",
+            formula=f"Gross Rs {q2(inp.creator_income_154b_gross_pkr):,.2f} × {rate_154b*100:.2f}% ({regime_154b_note})",
             amount_pkr=actual_154b_wht,
-            notes=f"Normal income portion net={normal_154b_net}",
+            notes=f"Normal regime net: Rs {normal_154b_net:,.2f}",
         )
     )
 
@@ -362,7 +362,7 @@ def calculate_tax(inp: TaxComputationInput) -> TaxComputationResult:
             step_id="S3_7B_151",
             label="Section 7B / 151 Profit on Debt",
             statutory_ref="Sec 7B(3)(b) & Sec 151(3)",
-            formula=f"Bank {q2(inp.profit_on_debt_bank_pkr)} @ {bank_pod_rate*100}% + Other {q2(inp.profit_on_debt_other_pkr)} @ {other_pod_rate*100}%",
+            formula=f"Bank Rs {q2(inp.profit_on_debt_bank_pkr):,.2f} × {bank_pod_rate*100:.2f}% + Other Rs {q2(inp.profit_on_debt_other_pkr):,.2f} × {other_pod_rate*100:.2f}%",
             amount_pkr=ftr_7b_tax if ftr_7b_income > ZERO else min_tax_151_floor,
             notes="FTR separate block (<= Rs 5M)" if total_pod <= rules.sec7b_ftr_limit else "Normal income + Minimum Tax (> Rs 5M)",
         )
@@ -404,15 +404,16 @@ def calculate_tax(inp: TaxComputationInput) -> TaxComputationResult:
     )
     is_salaried = normal_taxable_income > ZERO and salary_ratio > rules.salaried_threshold_ratio
     classification: Literal["SALARIED", "NON_SALARIED"] = "SALARIED" if is_salaried else "NON_SALARIED"
+    classification_label = "Salaried" if is_salaried else "Non-Salaried"
 
     trace.append(
         TraceStep(
             step_id="S4_CLASSIFY",
             label="Normal Taxable Income & 75% Salaried Classification",
             statutory_ref="First Sched. Pt I Div I Clause (2)",
-            formula=f"Salary {q2(inp.salary_income_pkr)} / Taxable {normal_taxable_income} = {(salary_ratio*100).quantize(CENT)}%",
+            formula=f"Salary Rs {q2(inp.salary_income_pkr):,.2f} ÷ Taxable Rs {normal_taxable_income:,.2f} = {(salary_ratio*100).quantize(CENT)}%",
             amount_pkr=normal_taxable_income,
-            notes=f"Classification: {classification} (threshold strictly > 75%)",
+            notes=f"Classification: {classification_label} (salaried threshold > 75%)",
         )
     )
 
@@ -433,7 +434,7 @@ def calculate_tax(inp: TaxComputationInput) -> TaxComputationResult:
             step_id="S5_SLABS_4AB",
             label="Progressive Slab Tax & Sec 4AB Surcharge",
             statutory_ref="First Sched. Pt I Div I & Sec 4AB",
-            formula=f"Slab ({slab_headroom.current_slab_label}) = {slab_tax} + Surcharge ({surcharge_rate*100}%) = {surcharge_4ab}",
+            formula=f"Slab ({slab_headroom.current_slab_label}): Rs {slab_tax:,.2f} + Surcharge ({surcharge_rate*100:.0f}%): Rs {surcharge_4ab:,.2f}",
             amount_pkr=normal_tax_before_credits,
         )
     )
@@ -475,7 +476,7 @@ def calculate_tax(inp: TaxComputationInput) -> TaxComputationResult:
             step_id="S6_CREDITS",
             label="Tax Credits (Sec 61 Donations & Sec 63 VPS)",
             statutory_ref="Sec 61 & Sec 63 (A/B x C)",
-            formula=f"Sec61={sec61_credit} + Sec63={sec63_credit} -> Normal tax after credits={normal_tax_after_credits}",
+            formula=f"Sec 61 Rs {sec61_credit:,.2f} + Sec 63 Rs {sec63_credit:,.2f} → Normal tax after credits: Rs {normal_tax_after_credits:,.2f}",
             amount_pkr=total_credits,
         )
     )
@@ -511,7 +512,7 @@ def calculate_tax(inp: TaxComputationInput) -> TaxComputationResult:
             step_id="S7_MIN_TAX",
             label="Minimum Tax Floor Adjustments",
             statutory_ref="Sec 154B(3), Sec 153(3), Sec 151(3), Sec 235(4)",
-            formula=f"154B_ex={min_excess_154b} + 153_ex={min_excess_153} + 151_ex={min_excess_151} + 235_ex={min_excess_235}",
+            formula=f"Sec 154B Rs {min_excess_154b:,.2f} + Sec 153 Rs {min_excess_153:,.2f} + Sec 151 Rs {min_excess_151:,.2f} + Sec 235 Rs {min_excess_235:,.2f}",
             amount_pkr=total_min_excess,
         )
     )
@@ -570,9 +571,9 @@ def calculate_tax(inp: TaxComputationInput) -> TaxComputationResult:
             step_id="S8_NET_POSITION",
             label="Total Tax Chargeable vs Credits & Net Balance",
             statutory_ref="Sec 4, Sec 168, Sec 169",
-            formula=f"Normal({normal_tax_after_credits}) + MinExcess({total_min_excess}) + FTR({total_ftr_tax}) - WHT({total_wht_paid})",
+            formula=f"Normal Rs {normal_tax_after_credits:,.2f} + Min Tax Rs {total_min_excess:,.2f} + Final Tax Rs {total_ftr_tax:,.2f} − WHT Rs {total_wht_paid:,.2f}",
             amount_pkr=net_balance,
-            notes=f"Payable={admitted_tax_payable}, Refundable={refundable_tax}",
+            notes=f"Payable: Rs {admitted_tax_payable:,.2f} · Refundable: Rs {refundable_tax:,.2f}",
         )
     )
 
