@@ -5,6 +5,7 @@ import {
   DEFAULT_API_BASE_URL,
   apiFetch,
   getApiBaseUrl,
+  isOfflineSession,
   pingBackendHealth,
   saveStoredSession,
   setApiBaseUrl,
@@ -53,6 +54,7 @@ export function AccountSheet({
     try {
       const res = await apiFetch<TokenResponse>('/auth/login', {
         method: 'POST',
+        offlineOnly: isOfflineSession(session) && !pingResult?.ok,
         body: { email, password },
       });
       const next = tokenResponseToSession(res);
@@ -108,6 +110,11 @@ export function AccountSheet({
                 {profile ? SEGMENT_LABELS[profile.taxpayer_segment] : 'Taxpayer Profile'}
               </Text>
             </View>
+            <Badge
+              label={isOfflineSession(session) ? 'Offline Mode' : 'Live Server'}
+              tone={isOfflineSession(session) ? 'amber' : 'emerald'}
+              icon={isOfflineSession(session) ? 'smartphone' : 'wifi'}
+            />
           </View>
           {profile ? (
             <View style={styles.chipRow}>

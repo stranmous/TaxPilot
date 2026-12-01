@@ -129,7 +129,8 @@ npx expo start --dev-client --port 8081 --localhost
 #### 4. Android Release APK Download (GitHub Releases)
 - A standalone release APK (`TaxPilot-v1.0.0-android.apk`, compiled with the embedded production Hermes JS bundle) is distributed via **GitHub Releases** rather than committed directly into Git.
 - Download `TaxPilot-v1.0.0-android.apk` from the repository's **Releases** page, enable *"Install unknown apps"* on Android if prompted, and install it directly on your device.
-- On the Sign-In screen, expand **Server Address** to set your running TaxPilot backend URL (or use `http://127.0.0.1:8000` over USB with `adb reverse tcp:8000 tcp:8000`).
+- **Works Offline Out-of-the-Box:** Tapping any Demo Account (**Hamza Tariq**, **Ayesha Noor**, **Bilal Qureshi**) or creating a local account runs directly on-device with no PC/backend required—supporting live `TY2026`/`TY2027` tax recalculations, Section 116 reconciliation, bank `.csv` parsing, e-PRC linking, compliance deadlines + Android notifications, and offline ITO 2001 statutory search.
+- **Optional Live Sync:** On the Sign-In screen (or inside **Switch Account**), expand **Server Address** to connect your live TaxPilot backend for full image/PDF OCR and Gemini AI synthesis.
 - **Security Guarantee:** `.env` files, local databases (`taxpilot.db`), Vault files, keystores, and `GEMINI_API_KEY` are excluded from both Git and the compiled APK. Gemini API calls run exclusively on your backend server.
 
 ---

@@ -52,6 +52,7 @@ export function AuthScreen({ onAuthenticated }: AuthScreenProps) {
   const [showEndpoint, setShowEndpoint] = useState(false);
   const [apiUrl, setApiUrl] = useState(DEFAULT_API_BASE_URL);
   const [pingNote, setPingNote] = useState<string | null>(null);
+  const [offlineOnly, setOfflineOnly] = useState(false);
 
   useEffect(() => {
     void getApiBaseUrl().then(setApiUrl);
@@ -82,6 +83,7 @@ export function AuthScreen({ onAuthenticated }: AuthScreenProps) {
       const res = isRegister
         ? await apiFetch<TokenResponse>('/auth/register', {
             method: 'POST',
+            offlineOnly,
             body: {
               email: cleanEmail,
               password: targetPassword,
@@ -91,6 +93,7 @@ export function AuthScreen({ onAuthenticated }: AuthScreenProps) {
           })
         : await apiFetch<TokenResponse>('/auth/login', {
             method: 'POST',
+            offlineOnly,
             body: {
               email: cleanEmail,
               password: targetPassword,
@@ -113,7 +116,12 @@ export function AuthScreen({ onAuthenticated }: AuthScreenProps) {
     const norm = await setApiBaseUrl(apiUrl);
     setApiUrl(norm);
     const res = await pingBackendHealth(norm);
-    setPingNote(res.ok ? `Healthy: ${res.baseUrl}` : `Unreachable: ${res.detail}`);
+    if (res.ok) {
+      setOfflineOnly(false);
+      setPingNote(`Connected: ${res.baseUrl}`);
+    } else {
+      setPingNote('No server detected — Demo Accounts & Sign Up work offline.');
+    }
   };
 
   return (
@@ -256,7 +264,18 @@ export function AuthScreen({ onAuthenticated }: AuthScreenProps) {
         <View style={{ gap: Spacing.sm }}>
           <View style={styles.demoHeader}>
             <Text style={styles.demoEyebrow}>DEMO ACCOUNTS</Text>
-            <Badge label="Sample Profiles" tone="emerald" />
+            <Pressable
+              onPress={() => {
+                void hapticTick();
+                setOfflineOnly((v) => !v);
+              }}
+            >
+              <Badge
+                label={offlineOnly ? 'Offline Only' : 'Works Offline'}
+                tone="emerald"
+                icon="smartphone"
+              />
+            </Pressable>
           </View>
           {DEMO_PERSONAS.map((persona) => (
             <Pressable

@@ -1,4 +1,9 @@
 import * as SecureStore from 'expo-secure-store';
+import {
+  dispatchOfflineApi,
+  dispatchOfflineUpload,
+  isOfflineToken,
+} from './offlineEngine';
 import type { TokenResponse, UserOut } from './types';
 
 export const DEFAULT_API_BASE_URL = 'http://127.0.0.1:8000/api/v1';
@@ -12,6 +17,10 @@ export interface StoredSession {
   accessToken: string;
   refreshToken: string;
   user: UserOut;
+}
+
+export function isOfflineSession(session?: StoredSession | null): boolean {
+  return Boolean(session && isOfflineToken(session.accessToken));
 }
 
 export class ApiError extends Error {
@@ -117,6 +126,9 @@ async function refreshAccessToken(
   current: StoredSession,
   onSessionUpdate?: (s: StoredSession | null) => void,
 ): Promise<StoredSession | null> {
+  if (isOfflineSession(current)) {
+    return current;
+  }
   if (refreshPromise) return refreshPromise;
   refreshPromise = (async () => {
     try {
@@ -243,9 +255,25 @@ export async function apiFetch<T>(
     onSessionUpdate?: (s: StoredSession | null) => void;
     signal?: AbortSignal;
     timeoutMs?: number;
+    offlineOnly?: boolean;
   } = {},
 ): Promise<T> {
-  const { method = 'GET', body, session, onSessionUpdate, signal, timeoutMs = 15000 } = options;
+  const {
+    method = 'GET',
+    body,
+    session,
+    onSessionUpdate,
+    signal,
+    timeoutMs = 15000,
+    offlineOnly = false,
+  } = options;
+
+  if (offlineOnly || isOfflineSession(session)) {
+    return dispatchOfflineApi<T>(path, { method, body, session });
+  }
+
+  const isAuthAttempt = path === '/auth/login' || path === '/auth/register';
+  const effectiveTimeout = isAuthAttempt ? Math.min(timeoutMs, 2500) : timeoutMs;
   const baseUrl = await getApiBaseUrl();
   const headers: Record<string, string> = {};
   if (body !== undefined) {
@@ -255,16 +283,24 @@ export async function apiFetch<T>(
     headers.Authorization = `Bearer ${session.accessToken}`;
   }
 
-  let resp = await fetchWithTimeout(
-    `${baseUrl}${path}`,
-    {
-      method,
-      headers,
-      body: body !== undefined ? JSON.stringify(body) : undefined,
-    },
-    timeoutMs,
-    signal,
-  );
+  let resp: Response;
+  try {
+    resp = await fetchWithTimeout(
+      `${baseUrl}${path}`,
+      {
+        method,
+        headers,
+        body: body !== undefined ? JSON.stringify(body) : undefined,
+      },
+      effectiveTimeout,
+      signal,
+    );
+  } catch (err) {
+    if (isAuthAttempt && err instanceof ApiError && err.isNetworkError) {
+      return dispatchOfflineApi<T>(path, { method, body, session });
+    }
+    throw err;
+  }
 
   if (resp.status === 401 && session) {
     const refreshed = await refreshAccessToken(session, onSessionUpdate);
@@ -369,6 +405,9 @@ export async function apiUploadFile<T>(
   session: StoredSession,
   onSessionUpdate?: (s: StoredSession | null) => void,
 ): Promise<T> {
+  if (isOfflineSession(session)) {
+    return dispatchOfflineUpload<T>(path, file, fields, session);
+  }
   const baseUrl = await getApiBaseUrl();
   const url = `${baseUrl}${path}`;
 
